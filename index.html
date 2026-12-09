@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Low-Stock Alerter — Live Demo | ManBot</title>
+<meta name="description" content="ManBot Low-Stock Alerter watches your shelves, warns you before you hit empty, and has the reorder ready to send — never run out mid-job again.">
+<style>
+
+
+  :root{--navy:#0a1f44;--navy2:#122e63;--blue:#1d4ed8;--red:#b22234;--ink:#14213d;--muted:#5b6b8c;--bg:#f4f6fb;--card:#fff;--line:#dbe3f2;--green:#128c4b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  a{color:var(--blue);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{background:var(--navy);color:#fff}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .brand{font-weight:800;font-size:1.35rem;letter-spacing:.5px;color:#fff}
+  .brand span{color:#7db3ff}
+  .nav a{color:#dbe7ff;margin-left:20px;font-size:.95rem}
+  .hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:44px 0 40px;text-align:center}
+  .hero h1{font-size:2.2rem;margin-bottom:10px}
+  .hero p{color:#cfe0ff;max-width:680px;margin:0 auto}
+  .price-tag{display:inline-block;margin-top:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);padding:6px 16px;border-radius:999px;font-weight:700}
+  .demo{display:grid;grid-template-columns:400px 1fr;gap:28px;padding:40px 0 56px;align-items:start}
+  .phone{background:#0b0f1a;border-radius:42px;padding:14px;box-shadow:0 24px 60px rgba(10,31,68,.35);position:sticky;top:20px}
+  .screen{background:#e9edf5;border-radius:32px;overflow:hidden;min-height:580px;display:flex;flex-direction:column}
+  .notch{height:26px;background:#0b0f1a;border-radius:0 0 16px 16px;width:150px;margin:0 auto}
+  .callbar{background:#fff;padding:14px 18px;border-bottom:1px solid var(--line);text-align:center}
+  .callbar .who{font-weight:800;color:var(--navy)}
+  .callbar .num{color:var(--muted);font-size:.88rem}
+  .callbar .state{font-size:.85rem;font-weight:700;margin-top:4px;color:var(--muted)}
+  .state.live{color:var(--green)} .state.wait{color:var(--blue)}
+  .tabs{display:flex;gap:6px;padding:12px 12px 0}
+  .tab{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font-weight:800;color:var(--muted);cursor:pointer;font-size:.9rem}
+  .tab.active{border-color:var(--red);color:var(--navy);background:#fdf1f3}
+  .msgs{flex:1;padding:16px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:400px}
+  .bubble{max-width:84%;padding:10px 14px;border-radius:18px;font-size:.95rem;animation:pop .25s ease;white-space:pre-wrap}
+  .bubble.biz{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+  .bubble.cust{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+  .bubble.sys{background:transparent;color:var(--muted);font-size:.8rem;text-align:center;align-self:center;max-width:100%}
+  .typing{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;border-bottom-left-radius:6px;padding:10px 16px;color:var(--muted);font-size:.9rem}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .replybar{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid var(--line)}
+  .replybar input{flex:1;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:.95rem;outline:none;min-width:0}
+  .replybar input:focus{border-color:var(--blue)}
+  .replybar button{background:var(--blue);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}
+  .replybar button:disabled{background:#b9c6e2;cursor:not-allowed}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:20px}
+  .panel h2{font-size:1.2rem;color:var(--navy);margin-bottom:6px}
+  .panel .hint{color:var(--muted);font-size:.92rem;margin-bottom:16px}
+  .bigbtn{display:block;width:100%;background:var(--red);color:#fff;border:none;border-radius:12px;padding:16px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center}
+  .bigbtn:hover{background:#8f1b2a}
+  .bigbtn:disabled{background:#d8a7b0;cursor:not-allowed}
+  .ghostbtn{display:block;width:100%;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:12px;padding:12px;font-weight:700;cursor:pointer;margin-top:10px}
+  label{display:block;font-weight:700;color:var(--navy);font-size:.92rem;margin:14px 0 6px}
+  input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit;outline:none}
+  input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blue)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .check{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;color:var(--ink)}
+  .check input{width:18px;height:18px;flex:none}
+  .lead{border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff;animation:pop .3s ease}
+  .lead .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .lead .name{font-weight:800;color:var(--navy)}
+  .lead .when{color:var(--muted);font-size:.82rem}
+  .lead .msg{margin-top:6px}
+  .tag{background:#e3f5ea;color:var(--green);font-weight:800;font-size:.72rem;padding:3px 10px;border-radius:999px;letter-spacing:.05em;white-space:nowrap}
+  .empty{color:var(--muted);text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:12px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.3);transition:transform .35s ease;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:0 0 56px}
+  .pitch .panel{margin-bottom:0;border-top:5px solid var(--navy2)}
+  .pitch .panel:nth-child(even){border-top-color:var(--red)}
+  footer{background:#071633;color:#8fa8d8;text-align:center;padding:26px 0;font-size:.9rem}
+  @media(max-width:880px){.demo{grid-template-columns:1fr}.phone{position:static;max-width:420px;margin:0 auto;width:100%}.row{grid-template-columns:1fr}}
+/* ManBot shared patriotic design system (embedded inline in each standalone page) */
+:root{
+  --navy:#0a1f44; --navy-deep:#06142e; --navy2:#122e63;
+  --red:#b22234; --red-bright:#c8102e; --white:#ffffff;
+  --ink:#14213d; --muted:#5b6b8c; --bg:#f4f6fb; --card:#ffffff; --line:#dbe3f2;
+  --gold:#f2c14e; --blue:#1d4ed8;
+}
+/* Star field over navy + flag-wave stripe under header/hero */
+header{background:linear-gradient(180deg,var(--navy-deep),var(--navy));box-shadow:0 2px 14px rgba(6,20,46,.35)}
+header{border-bottom:4px solid transparent;border-image:repeating-linear-gradient(90deg,var(--red) 0 46px,var(--white) 46px 92px,var(--navy2) 92px 138px) 4}
+.hero,.contact{
+  background:
+    radial-gradient(circle at 12% 22%,rgba(255,255,255,.95) 0 1.6px,transparent 2.4px),
+    radial-gradient(circle at 28% 68%,rgba(255,255,255,.8) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 46% 14%,rgba(255,255,255,.85) 0 1.5px,transparent 2.2px),
+    radial-gradient(circle at 63% 42%,rgba(255,255,255,.7) 0 1.2px,transparent 1.9px),
+    radial-gradient(circle at 79% 18%,rgba(255,255,255,.95) 0 1.7px,transparent 2.5px),
+    radial-gradient(circle at 91% 58%,rgba(255,255,255,.8) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 8% 84%,rgba(255,255,255,.65) 0 1.2px,transparent 1.9px),
+    radial-gradient(circle at 70% 86%,rgba(255,255,255,.75) 0 1.4px,transparent 2.1px),
+    linear-gradient(160deg,var(--navy-deep) 0%,var(--navy) 48%,var(--navy2) 78%,#7a1626 130%);
+}
+.hero{border-bottom:6px solid var(--red)}
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:2px solid var(--white);box-shadow:0 0 0 2px var(--red)}
+.btn,.bigbtn{background:linear-gradient(180deg,var(--red-bright),var(--red))}
+.btn:hover,.bigbtn:hover{filter:brightness(1.12)}
+h2{letter-spacing:.01em}
+.svc,.step,.pcard,.panel,.faq details,.prices{box-shadow:0 6px 20px rgba(10,31,68,.07)}
+.svc{border-top:4px solid var(--navy2)} .svc:nth-child(even){border-top-color:var(--red)}
+.step .n{background:var(--red)}
+.pcard.hot{border-color:var(--red)}
+footer{background:var(--navy-deep);border-top:4px solid var(--red)}
+.trustbar{background:linear-gradient(180deg,#0d2652,#081a3d);border-top:3px solid var(--gold,#f2c14e);padding:20px 16px;text-align:center}
+.trustbar .tb-title{color:#f2c14e;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin-bottom:10px}
+.trustbar ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center}
+.trustbar li{color:#fff;font-weight:700;font-size:1rem}
+.trustbar li::before{content:"★ ";color:#c8102e}
+.trustbar p{color:#b9c9ec;font-size:.9rem;margin:10px auto 0;max-width:640px}
+.hero-avatar{border:3px solid rgba(255,255,255,.85);outline:3px solid var(--red);outline-offset:4px}
+.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}
+.demo-card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--red);border-radius:16px;padding:26px;box-shadow:0 6px 20px rgba(10,31,68,.07)}
+.demo-card h3{color:var(--navy);margin-bottom:8px}
+.demo-card p{color:var(--muted);margin-bottom:18px}
+.demo-card .btn{margin-right:0}
+@media(max-width:820px){.brand img{width:36px;height:36px}.nav{flex-wrap:wrap;gap:8px}}
+
+
+  .tag.blue{background:#e2eaff;color:var(--blue)}
+  .tag.amber{background:#fdf0d5;color:#9a6a00}
+  .daybadge{display:inline-block;background:var(--navy);color:#fff;font-weight:800;font-size:.78rem;padding:3px 12px;border-radius:999px;letter-spacing:.06em}
+
+  .tag.blue{background:#e2eaff;color:var(--blue)}
+  .tag.amber{background:#fdf0d5;color:#9a6a00}
+  .tag.red{background:#fbe3e7;color:var(--red)}
+  .tag.grey{background:#e8edf6;color:var(--muted)}
+  .leadrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fbfdff}
+  .leadrow .who{font-weight:800;color:var(--navy)}
+  .leadrow .what{color:var(--muted);font-size:.88rem}
+  .counters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .counter{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;background:#fbfdff}
+  .counter .n{font-size:1.7rem;font-weight:800;color:var(--navy)}
+  .counter .l{color:var(--muted);font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+
+  .tag.gold{background:#fdf0d5;color:#9a6a00}
+  .ratingstrip{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:16px;background:linear-gradient(135deg,#fffaf0,#fbfdff)}
+  .ratingstrip .big{font-size:2.2rem;font-weight:800;color:var(--navy);line-height:1}
+  .ratingstrip .stars{color:#f0a500;font-size:1.35rem;letter-spacing:2px;line-height:1.2}
+  .ratingstrip .sub2{color:var(--muted);font-size:.88rem;font-weight:600}
+
+
+  .jobrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .jobrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .jobrow .who{font-weight:800;color:var(--navy)}
+  .jobrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .progress{height:10px;background:#e8edf6;border-radius:999px;overflow:hidden;margin-top:10px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy2),var(--red));border-radius:999px;transition:width .7s ease}
+  .report{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fffdf5;animation:pop .3s ease}
+  .report .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .report .name{font-weight:800;color:var(--navy)}
+  .report ul{margin:8px 0 0 18px;color:var(--ink);font-size:.92rem}
+  .report li{margin:3px 0}
+
+  .postrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .postrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .postrow .who{font-weight:800;color:var(--navy)}
+  .postrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .postrow .text{margin-top:8px}
+  .postrow .engage{margin-top:8px;font-weight:700;color:var(--navy);font-size:.92rem}
+  .plat{font-weight:800;font-size:.72rem;padding:3px 10px;border-radius:999px;letter-spacing:.05em;white-space:nowrap}
+  .plat.fb{background:#e2eaff;color:#1d4ed8}.plat.ig{background:#fbe3f1;color:#b02a7a}.plat.google{background:#e3f5ea;color:#128c4b}
+  .tag.green{background:#e3f5ea;color:var(--green)}
+
+  .crewrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .crewrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .crewrow .who{font-weight:800;color:var(--navy)}
+  .crewrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .crewinputs{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px;align-items:end;margin-top:6px}
+  .crewinputs label{margin:8px 0 0}
+  .crewinputs input{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:.95rem;font-family:inherit;outline:none;margin-top:5px}
+  .crewinputs input:focus{border-color:var(--blue)}
+  .crewinputs .preview{font-weight:800;color:var(--navy);padding-bottom:10px}
+  @media(max-width:560px){.crewinputs{grid-template-columns:1fr 1fr}.crewinputs .preview{grid-column:1/-1}}
+  .emailprev{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;margin-top:16px}
+  .emailprev .ehead{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:14px 16px}
+  .emailprev .efrom{color:#cfe0ff;font-size:.85rem}
+  .emailprev .esubj{font-weight:800;font-size:1.05rem}
+  .emailprev .ebody{padding:16px}
+  .emailprev h4{color:var(--navy);margin:16px 0 4px}
+  .emailprev h4:first-child{margin-top:0}
+  .emailprev .efoot{border-top:1px solid var(--line);padding:12px 16px;color:var(--muted);font-size:.82rem;text-align:center}
+  .sectgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+  @media(max-width:560px){.sectgrid{grid-template-columns:1fr}}
+
+  .qrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .qrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .qrow .who{font-weight:800;color:var(--navy)}
+  .qrow textarea{margin-top:8px}
+  .qrow .check{margin-top:10px}
+  .qrow .slotnum{font-weight:800;color:var(--muted)}
+  .qrow .labelinput{flex:1;min-width:150px;width:auto;border:none;border-bottom:1px dashed var(--line);border-radius:0;padding:2px 4px;font-weight:800;color:var(--navy);font-size:1rem;background:transparent}
+  .qrow .labelinput:focus{border-bottom:1px solid var(--blue)}
+  .qrow .flabel{font-size:.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 4px}
+  .qrow .flabel span{text-transform:none;letter-spacing:0;font-weight:600}
+  .bankwarn{display:none;background:#fdf0d5;border:1px solid #e8cf8f;color:#7a5600;border-radius:10px;padding:10px 14px;font-weight:700;font-size:.9rem;margin-bottom:12px}
+  .bankwarn.show{display:block}
+
+  input[type=date]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit;outline:none;background:#fff}
+  input[type=date]:focus{border-color:var(--blue)}
+  .addgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
+  .addgrid label{margin-top:0}
+  @media(max-width:560px){.addgrid{grid-template-columns:1fr}}
+
+  .stockrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .stockrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .stockrow .who{font-weight:800;color:var(--navy)}
+  .stockrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .stockbar{height:10px;background:#e8edf6;border-radius:999px;overflow:hidden;margin-top:10px}
+  .stockbar i{display:block;height:100%;border-radius:999px;transition:width .7s ease}
+  .qtyctl{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .qtybtn{width:34px;height:34px;border-radius:50%;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:1.15rem;font-weight:800;cursor:pointer;line-height:1}
+  .qtybtn:hover{background:#eef3ff}
+  .qtycount{font-weight:800;color:var(--navy);font-size:1.15rem;min-width:34px;text-align:center}
+  .qtyhint{color:var(--muted);font-size:.85rem;font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="https://manbotservices.com"><img src="manbot-avatar.webp" alt="ManBot avatar">Man<span>Bot</span></a>
+    <nav><a href="https://manbotservices.com#pricing">Pricing</a><a href="https://manbotservices.com#contact">Contact</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <img class="hero-avatar" src="manbot-avatar.webp" alt="ManBot avatar" style="width:130px;height:150px;object-fit:cover;object-position:50% 5%;border-radius:16px;margin-bottom:14px">
+    <h1>Low-Stock Alerter</h1>
+    <p>Never run out mid-job again. ManBot watches your shelves, warns you before you hit empty, and has the reorder ready to send — so the part is there when the job needs it.</p>
+    <span class="price-tag">$19/mo · BOGO mix-and-match · in All Access $149/mo</span>
+  </div>
+</div>
+
+<div class="wrap demo">
+  <div>
+    <div class="phone">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="callbar">
+          <div class="who" id="bizDisplay">Sunset Auto Repair</div>
+          <div class="num">Shelf watch · alerts &amp; reorders</div>
+          <div class="state" id="state">Shelves are stocked — hit “Run the week”</div>
+        </div>
+        <div class="msgs" id="msgs">
+          <div class="bubble sys">A busy week of jobs ahead, and two items will cross their reorder point. Run the week and watch ManBot warn you early, send the reorder, and land the delivery before the shelf hits empty.</div>
+        </div>
+        <div class="replybar">
+          <input id="replyInput" type="text" placeholder="Reply as supplier or owner…">
+          <button id="replyBtn">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h2>Try it</h2>
+      <p class="hint">You set a reorder point for each item once. ManBot keeps count as jobs use stock, warns you before you run low, and writes the reorder to your supplier for your approval.</p>
+      <p class="hint" id="shelfLine" style="font-weight:800;color:var(--navy)"></p>
+      <button class="bigbtn" id="sendBtn">📦 Run the week</button>
+      <button class="ghostbtn" id="saveBtn">💾 Save stock list</button>
+      <button class="ghostbtn" id="loadBtn">📂 Load stock list</button>
+      <input type="file" id="fileInput" accept=".csv,text/csv" style="display:none">
+      <button class="ghostbtn" id="resetBtn">Reset demo</button>
+      <p class="hint">Your stock list is yours — save it as a file, load it back any time, or load a simple spreadsheet with item, on hand, reorder point, supplier columns. Opens in Excel or Sheets.</p>
+      <p class="hint" id="status" style="margin:14px 0 0" role="status">Ready.</p>
+      <div class="counters">
+        <div class="counter"><div class="n" id="cAlerts">0</div><div class="l">Low-stock alerts</div></div>
+        <div class="counter"><div class="n" id="cReorders">0</div><div class="l">Reorders sent</div></div>
+        <div class="counter"><div class="n" id="cAvoided">0</div><div class="l">Stockouts avoided</div></div>
+      </div>
+      <p class="hint" style="margin-top:12px">Or reply in the phone as your supplier — try “Delivery is on its way, ETA Thursday”, “thank you”, or “can you reorder more?”.</p>
+    </div>
+
+    <div class="panel">
+      <h2>🧰 The shelf</h2>
+      <p class="hint">What’s on hand right now. Use + / − as stock comes and goes — ManBot watches every count against its reorder point:</p>
+      <div id="shelfList"></div>
+      <h2 style="margin-top:20px;font-size:1.05rem">Add an item</h2>
+      <p class="hint">New part or supply to keep an eye on? Add it to the shelf:</p>
+      <div class="addgrid">
+        <div><label for="addName">Item</label><input type="text" id="addName" placeholder="e.g. Air filters"></div>
+        <div><label for="addOnHand">On hand</label><input type="text" id="addOnHand" inputmode="numeric" placeholder="e.g. 12"></div>
+        <div><label for="addReorder">Reorder point</label><input type="text" id="addReorder" inputmode="numeric" placeholder="e.g. 5"></div>
+      </div>
+      <label for="addSupplier">Supplier</label>
+      <input type="text" id="addSupplier" placeholder="e.g. West Texas Auto Parts">
+      <button class="ghostbtn" id="addBtn">➕ Add to shelf</button>
+    </div>
+
+    <div class="panel">
+      <h2>🔔 Flagged for you</h2>
+      <p class="hint">Anything ManBot can’t answer lands here for a real person — acknowledged politely, never guessed at:</p>
+      <div id="ownerBox"><div class="empty">Nothing flagged yet — anything ManBot can’t answer will land here.</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Settings the business sets once</h2>
+      <p class="hint">Your warning line, your reorder words. Try it with your own business name.</p>
+      <label for="bizName">Business name</label>
+      <input type="text" id="bizName" value="Sunset Auto Repair">
+      <label for="bufferSel">Warn me…</label>
+      <select id="bufferSel">
+        <option value="0" selected>At the reorder point</option>
+        <option value="2">2 above the reorder point (earlier warning)</option>
+        <option value="5">5 above the reorder point (earliest warning)</option>
+      </select>
+      <label for="tpl-reorder">📦 Supplier reorder message <span style="color:var(--muted);font-weight:600">({supplier}, {item}, {qty} and {business} fill in automatically)</span></label>
+      <textarea id="tpl-reorder" rows="3">Hi {supplier} — {business} here. We’re running low and need to reorder: {qty} × {item}, please. Same pricing as last time? Reply with the delivery day and we’ll have the bay clear. Thanks!</textarea>
+      <label class="check"><input type="checkbox" id="alertsToggle" checked> Low-stock alerts &amp; ready-to-send reorders</label>
+      <p class="hint" style="margin-top:8px">With alerts on, ManBot warns you before an item hits empty and drafts the reorder for your approval. Switch them off above, run the week again, and watch an item hit zero mid-job.</p>
+      <p class="hint" style="margin-top:14px">Runs locally on your device — no AI hype. You approve every reorder before it sends.</p>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <h2>Never run out mid-job again?</h2>
+      <p class="hint">$19/mo on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $149/mo. Pair it with the $99 Top Tier Bundle — first 100 customers lock that bundle at $79/mo for life.</p>
+      <a class="bigbtn" href="mailto:aaron@manbotservices.com?subject=Low-Stock%20Alerter%20for%20my%20business">Get Low-Stock Alerter</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap pitch">
+  <div class="panel"><h2>⚠️ Warned before empty</h2><p class="hint">ManBot watches every count against its reorder point and warns you while there’s still time — not when the shelf is bare and the customer is waiting.</p></div>
+  <div class="panel"><h2>📦 Reorder ready to send</h2><p class="hint">The supplier message is already written in your words. You glance, you approve, the delivery is on its way.</p></div>
+  <div class="panel"><h2>🧰 Jobs never stall</h2><p class="hint">No mid-job parts runs, no delayed customers, no rush-order fees — the shelf is restocked before the job needs it.</p></div>
+</div>
+
+<section class="trustbar" aria-label="ManBot values">
+  <div class="tb-title">Built Different</div>
+  <ul>
+    <li>Private &amp; Secure</li>
+    <li>No Data Harvesting</li>
+    <li>No Data-Center Clouds</li>
+    <li>No Electric-Grid Spikes</li>
+  </ul>
+  <p>ManBot runs lean and local-minded: your customer data stays yours, nothing is harvested or sold, and smart automation does the work without giant data centers straining the grid.</p>
+</section>
+<footer>
+  <div class="wrap">ManBot (Aaron Villa) · <a href="https://manbotservices.com" style="color:#cfe0ff">manbotservices.com</a> · aaron@manbotservices.com</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var msgs=document.getElementById('msgs'),
+      state=document.getElementById('state'),
+      status=document.getElementById('status'),
+      sendBtn=document.getElementById('sendBtn'),
+      resetBtn=document.getElementById('resetBtn'),
+      loadBtn=document.getElementById('loadBtn'),
+      fileInput=document.getElementById('fileInput'),
+      replyInput=document.getElementById('replyInput'),
+      replyBtn=document.getElementById('replyBtn'),
+      shelfList=document.getElementById('shelfList'),
+      ownerBox=document.getElementById('ownerBox'),
+      toast=document.getElementById('toast'),
+      bizDisplay=document.getElementById('bizDisplay');
+  var timers=[], running=false, flagCount=0, optedOut=false;
+  var counts={alerts:0,reorders:0,avoided:0};
+
+  // Real calendar dates, always chronological top-to-bottom.
+  var DAYNAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function fmtDate(d){return DAYNAMES[d.getDay()]+', '+MONTHS[d.getMonth()]+' '+d.getDate();}
+  function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+  function isoDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function nextMonday(){
+    var t=new Date(),d=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+    var add=((8-d.getDay())%7)||7;
+    return addDays(d,add);
+  }
+
+  // === PURE HELPERS START ===
+  function fillTemplate(t,vals){
+    return String(t)
+      .replace(/\{business\}/g,vals.business||'')
+      .replace(/\{supplier\}/g,vals.supplier||'')
+      .replace(/\{item\}/g,vals.item||'')
+      .replace(/\{qty\}/g,vals.qty!=null?String(vals.qty):'');
+  }
+  function alertThreshold(item,buffer){return item.reorder+buffer;}
+  function statusFor(item,buffer){
+    if(item.onHand<=0)return 'out';
+    if(item.pending)return 'reorder';
+    if(item.onHand<=alertThreshold(item,buffer))return 'low';
+    if(item.restocked)return 'restocked';
+    return 'ok';
+  }
+  var STATUS_LABELS={ok:'OK',low:'LOW ⚠️',reorder:'REORDER SENT',restocked:'RESTOCKED ✓',out:'OUT ✖'};
+  // A week of jobs using stock, by shelf position: [Mon,Tue,Wed,Thu,Fri].
+  var USAGE_PLAN=[
+    [4,4,3,4,2],   // brake pads: crosses Tue, delivery Thu just in time
+    [6,0,7,0,8],   // oil filters: crosses Wed, delivery Fri
+    [0,10,0,6,0],  // synthetic oil: stays above the line
+    [0,0,5,0,3],   // spark plugs
+    [0,0,0,3,0],   // coolant
+    [0,0,0,0,4]    // shop towels
+  ];
+  var JOB_LABELS=[
+    ['Two brake jobs','Brake jobs all morning','A big brake job','A brake job booked in','A brake job'],
+    ['Oil changes','Oil changes','A run of oil changes','Oil changes','Friday oil changes'],
+    ['Oil changes','A run of oil changes','Oil changes','Oil changes','Oil changes'],
+    ['Tune-ups','Tune-ups','Two tune-ups','Tune-ups','A tune-up'],
+    ['Coolant flushes','Coolant flushes','Coolant flushes','A coolant flush','Coolant flushes'],
+    ['Shop cleanup','Shop cleanup','Shop cleanup','Shop cleanup','Friday shop cleanup']
+  ];
+  function usageFor(idx,day){
+    var plan=USAGE_PLAN[idx];
+    if(plan)return plan[day]||0;
+    return (day===0||day===2||day===4)?1:0;
+  }
+  function jobLabel(idx,day){
+    var labels=JOB_LABELS[idx];
+    return labels?labels[day]:'Jobs';
+  }
+  // Pure week simulation: given the shelf, produce the dated event list and
+  // the final counts. The page plays these events back in order, so the
+  // math on screen is exactly the math tested here.
+  function simulateWeek(input,opts){
+    var buffer=opts.buffer,alertsOn=opts.alertsOn;
+    var items=input.map(function(it){
+      return {name:it.name,onHand:it.onHand,reorder:it.reorder,
+        reorderQty:it.reorderQty,supplier:it.supplier,
+        pending:false,restocked:false,warnedNoAlert:false,stockedOut:false};
+    });
+    var events=[],seq=0,deliveries={};
+    var counts={alerts:0,reorders:0,avoided:0};
+    var stockouts=[];
+    function plannedUsage(idx,day){return day<=4?usageFor(idx,day):0;}
+    var day=0,guard=0;
+    while((day<=4||Object.keys(deliveries).length)&&guard++<30){
+      // Morning deliveries land before the day's jobs.
+      (deliveries[day]||[]).forEach(function(d){
+        var it=items[d.idx],before=it.onHand;
+        it.onHand+=d.qty;it.pending=false;it.restocked=true;
+        var avoided=before<=it.reorder;
+        if(avoided)counts.avoided++;
+        events.push({day:day,seq:seq++,kind:'delivery',idx:d.idx,qty:d.qty,
+          before:before,onHandAfter:it.onHand,avoided:avoided,
+          neededToday:plannedUsage(d.idx,day)});
+      });
+      delete deliveries[day];
+      if(day<=4){
+        items.forEach(function(it,idx){
+          var use=plannedUsage(idx,day);
+          if(!use)return;
+          if(use>it.onHand){
+            var short=use-it.onHand;
+            if(it.onHand===0&&it.stockedOut){
+              events.push({day:day,seq:seq++,kind:'still-out',idx:idx,needed:use,
+                onHandAfter:0,label:jobLabel(idx,day)});
+            }else{
+              events.push({day:day,seq:seq++,kind:'stockout',idx:idx,used:it.onHand,
+                needed:use,short:short,onHandAfter:0,label:jobLabel(idx,day)});
+              stockouts.push({idx:idx,day:day,short:short});
+            }
+            it.onHand=0;it.restocked=false;it.stockedOut=true;
+            return;
+          }
+          it.onHand-=use;
+          events.push({day:day,seq:seq++,kind:'usage',idx:idx,used:use,
+            onHandAfter:it.onHand,label:jobLabel(idx,day)});
+          if(it.onHand<=alertThreshold(it,buffer)&&!it.pending){
+            if(alertsOn){
+              it.pending=true;it.restocked=false;
+              counts.alerts++;counts.reorders++;
+              var deliveryDay=day+2;
+              (deliveries[deliveryDay]=deliveries[deliveryDay]||[])
+                .push({idx:idx,qty:it.reorderQty});
+              events.push({day:day,seq:seq++,kind:'alert',idx:idx,
+                onHandAfter:it.onHand,deliveryDay:deliveryDay,qty:it.reorderQty});
+            }else if(!it.warnedNoAlert){
+              it.warnedNoAlert=true;
+              events.push({day:day,seq:seq++,kind:'low-noalert',idx:idx,
+                onHandAfter:it.onHand});
+            }
+          }
+        });
+      }
+      day++;
+    }
+    events.sort(function(a,b){return a.day-b.day||a.seq-b.seq;});
+    return {events:events,items:items,counts:counts,stockouts:stockouts};
+  }
+  // CSV reading/writing for the stock list file. Handles quoted fields,
+  // commas inside names, and doubled quotes.
+  function parseCSV(text){
+    if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+    var rows=[],row=[],cell='',inQ=false,i,c;
+    for(i=0;i<text.length;i++){
+      c=text[i];
+      if(inQ){
+        if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else{inQ=false;}}
+        else{cell+=c;}
+      }else if(c==='"'&&cell===''){inQ=true;}
+      else if(c===','){row.push(cell);cell='';}
+      else if(c==='\r'){if(text[i+1]==='\n')i++;row.push(cell);cell='';rows.push(row);row=[];}
+      else if(c==='\n'){row.push(cell);cell='';rows.push(row);row=[];}
+      else{cell+=c;}
+    }
+    if(inQ)throw new Error('unclosed quote — a field starts with " but never closes');
+    if(cell!==''||row.length){row.push(cell);rows.push(row);}
+    return rows;
+  }
+  function buildStockCSV(list,biz,buffer){
+    function esc(s){return '"'+String(s).replace(/"/g,'""')+'"';}
+    var lines=[];
+    lines.push(esc(biz+' — Stock List'));
+    lines.push(esc(list.length+' items watched'));
+    lines.push('');
+    lines.push(['Item','On Hand','Reorder Point','Reorder Qty','Supplier','Status'].map(esc).join(','));
+    list.forEach(function(it){
+      lines.push([esc(it.name),esc(it.onHand),esc(it.reorder),esc(it.reorderQty),
+        esc(it.supplier),esc(STATUS_LABELS[statusFor(it,buffer)])].join(','));
+    });
+    lines.push('');
+    lines.push(esc('Generated locally by ManBot Low-Stock Alerter — your stock list stays yours. No data harvesting, ever.'));
+    return lines.join('\r\n');
+  }
+  function parseCount(s){
+    s=String(s==null?'':s).trim();
+    if(!/^\d+$/.test(s))return null;
+    return parseInt(s,10);
+  }
+  // Turn CSV rows into shelf items. Accepts a list saved by this app or a
+  // simple spreadsheet with item, on hand, reorder point, supplier columns.
+  // Throws a named error on anything it cannot read, so the current shelf
+  // stays untouched.
+  function itemsFromRows(rows){
+    function clean(s){return String(s==null?'':s).trim();}
+    var headerIdx=-1,cols=null,i,lower;
+    for(i=0;i<rows.length;i++){
+      lower=rows[i].map(function(c){return clean(c).toLowerCase();});
+      if(lower.indexOf('item')>-1&&lower.indexOf('on hand')>-1){
+        headerIdx=i;
+        cols={name:lower.indexOf('item'),onHand:lower.indexOf('on hand'),
+          reorder:lower.indexOf('reorder point'),qty:lower.indexOf('reorder qty'),
+          supplier:lower.indexOf('supplier')};
+        break;
+      }
+    }
+    var data;
+    if(headerIdx>-1){data=rows.slice(headerIdx+1);}
+    else{
+      cols={name:0,onHand:1,reorder:2,supplier:3,qty:-1};
+      data=rows;
+      var wide=data.some(function(r){return r.length>=4&&clean(r[0])!=='';});
+      if(!wide)throw new Error('no item/on hand/reorder point/supplier columns found — each row needs at least an item, a count, a reorder point, and a supplier');
+    }
+    var list=[],rowNum=0;
+    data.forEach(function(r){
+      rowNum++;
+      var cells=r.map(clean);
+      if(cells.every(function(c){return c==='';}))return;
+      if(cells[0].toLowerCase().indexOf('generated locally')===0)return;
+      function get(idx){return idx>-1&&idx<cells.length?cells[idx]:'';}
+      var name=get(cols.name);
+      if(!name)throw new Error('row '+rowNum+' has no item name');
+      var onHand=parseCount(get(cols.onHand));
+      if(onHand===null)throw new Error('row '+rowNum+' ('+name+') has an unreadable on-hand count "'+get(cols.onHand)+'" — use a whole number');
+      var reorder=parseCount(get(cols.reorder));
+      if(reorder===null)throw new Error('row '+rowNum+' ('+name+') has an unreadable reorder point "'+get(cols.reorder)+'" — use a whole number');
+      var qtyRaw=get(cols.qty);
+      var qty=qtyRaw===''?Math.max(reorder*2,1):parseCount(qtyRaw);
+      if(qty===null||qty<1)throw new Error('row '+rowNum+' ('+name+') has an unreadable reorder quantity "'+qtyRaw+'"');
+      var supplier=get(cols.supplier);
+      if(!supplier)throw new Error('row '+rowNum+' ('+name+') has no supplier');
+      list.push({name:name,onHand:onHand,reorder:reorder,reorderQty:qty,
+        supplier:supplier,pending:false,restocked:false});
+    });
+    if(!list.length)throw new Error('no items found in that file');
+    return {list:list};
+  }
+  // === PURE HELPERS END ===
+
+  function defaultItems(){
+    return [
+      {name:'Brake pads (sets)',onHand:14,reorder:6,reorderQty:18,supplier:'West Texas Auto Parts',pending:false,restocked:false},
+      {name:'Oil filters',onHand:22,reorder:10,reorderQty:24,supplier:'West Texas Auto Parts',pending:false,restocked:false},
+      {name:'Synthetic oil (quarts)',onHand:34,reorder:12,reorderQty:36,supplier:'Permian Lubricants',pending:false,restocked:false},
+      {name:'Spark plugs',onHand:22,reorder:8,reorderQty:24,supplier:'West Texas Auto Parts',pending:false,restocked:false},
+      {name:'Coolant (gallons)',onHand:13,reorder:4,reorderQty:12,supplier:'Permian Lubricants',pending:false,restocked:false},
+      {name:'Shop towels (packs)',onHand:16,reorder:6,reorderQty:12,supplier:'West Texas Auto Parts',pending:false,restocked:false}
+    ];
+  }
+  var items=defaultItems();
+  var weekStart=nextMonday();
+
+  function later(fn,ms){timers.push(setTimeout(fn,ms));}
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  function scrollMsgs(){msgs.scrollTop=msgs.scrollHeight;}
+  function bubble(text,cls){
+    var d=document.createElement('div');d.className='bubble '+cls;d.textContent=text;
+    msgs.appendChild(d);scrollMsgs();return d;
+  }
+  function bizName(){return document.getElementById('bizName').value.trim()||'Your Business';}
+  function bufferVal(){return parseInt(document.getElementById('bufferSel').value,10)||0;}
+  function showToast(text){
+    toast.textContent=text;toast.classList.add('show');
+    later(function(){toast.classList.remove('show');},4200);
+  }
+  function setState(text,cls){state.textContent=text;state.className='state '+cls;}
+  function setStatus(text){status.textContent=text;}
+  function refreshCounters(){
+    document.getElementById('cAlerts').textContent=counts.alerts;
+    document.getElementById('cReorders').textContent=counts.reorders;
+    document.getElementById('cAvoided').textContent=counts.avoided;
+  }
+  function tagClass(s){
+    return s==='ok'||s==='restocked'?'tag green':
+           s==='reorder'?'tag blue':
+           s==='low'?'tag amber':'tag red';
+  }
+  function renderShelf(){
+    var buffer=bufferVal();
+    shelfList.innerHTML='';
+    items.forEach(function(it,idx){
+      var st=statusFor(it,buffer);
+      var cap=Math.max(it.onHand,it.reorder*2,1);
+      var pct=Math.min(100,Math.round(it.onHand/cap*100));
+      var barColor=st==='out'?'var(--red)':st==='low'?'#e8a13a':'var(--green)';
+      var d=document.createElement('div');d.className='stockrow';
+      d.innerHTML=
+        '<div class="top"><span class="who"></span><span class="'+tagClass(st)+'">'+STATUS_LABELS[st]+'</span></div>'+
+        '<div class="what"></div>'+
+        '<div class="stockbar"><i style="width:'+pct+'%;background:'+barColor+'"></i></div>'+
+        '<div class="qtyctl"><button type="button" class="qtybtn" data-act="minus" aria-label="Use one">−</button>'+
+        '<span class="qtycount"></span>'+
+        '<button type="button" class="qtybtn" data-act="plus" aria-label="Add one">+</button>'+
+        '<span class="qtyhint">on hand · reorder at '+it.reorder+'</span></div>';
+      d.querySelector('.who').textContent=it.name;
+      d.querySelector('.what').textContent='Supplier: '+it.supplier+' · reorder '+it.reorderQty+' at a time';
+      d.querySelector('.qtycount').textContent=it.onHand;
+      d.querySelectorAll('.qtybtn').forEach(function(btn){
+        btn.addEventListener('click',function(){adjustCount(idx,btn.getAttribute('data-act'));});
+      });
+      shelfList.appendChild(d);
+    });
+    var low=items.filter(function(it){
+      var s=statusFor(it,buffer);return s==='low'||s==='out';
+    }).length;
+    document.getElementById('shelfLine').textContent=
+      '🧰 '+items.length+' items watched · week of '+fmtDate(weekStart)+
+      (low?' · ⚠️ '+low+' needing attention':' · all shelves healthy');
+  }
+  function adjustCount(idx,act){
+    if(running){setStatus('⚠ The week is running — counts update as jobs use stock. Reset to adjust by hand.');return;}
+    var it=items[idx];
+    if(act==='minus'){
+      if(it.onHand<=0){setStatus('⚠ '+it.name+' is already at zero — nothing left to use. Time to reorder!');return;}
+      it.onHand--;
+    }else{
+      it.onHand++;it.restocked=false;
+    }
+    renderShelf();
+    var st=statusFor(it,bufferVal());
+    if(st==='out')setStatus('✖ '+it.name+' just hit zero — ManBot would have warned you before it got here.');
+    else if(st==='low')setStatus('⚠️ '+it.name+' is down to '+it.onHand+' (reorder point '+it.reorder+') — ManBot flags this and drafts the reorder to '+it.supplier+'.');
+    else setStatus(it.name+': '+it.onHand+' on hand — shelf updated.');
+  }
+  function sendBiz(text){
+    var t=document.createElement('div');t.className='typing';t.textContent='•••';
+    msgs.appendChild(t);scrollMsgs();
+    later(function(){t.remove();bubble(text,'biz');},800);
+  }
+  function reorderMessage(it){
+    return fillTemplate(document.getElementById('tpl-reorder').value.trim(),
+      {business:bizName(),supplier:it.supplier,item:it.name,qty:it.reorderQty});
+  }
+  function validate(){
+    if(!document.getElementById('bizName').value.trim()){
+      setStatus('⚠ Add your business name in Settings first.');return false;
+    }
+    if(!document.getElementById('tpl-reorder').value.trim()){
+      setStatus('⚠ Your supplier reorder message is empty — write it in Settings first.');return false;
+    }
+    if(!items.length){
+      setStatus('⚠ Your shelf is empty — add an item or load a stock list first.');return false;
+    }
+    return true;
+  }
+  function flagForOwner(who,text,when){
+    flagCount++;
+    if(flagCount===1)ownerBox.innerHTML='';
+    var d=document.createElement('div');d.className='lead';
+    d.style.borderLeftColor='var(--gold)';
+    d.innerHTML='<div class="top"><span class="name"></span><span class="tag amber">FLAGGED FOR YOU</span></div>'+
+      '<div class="when"></div><div class="msg"></div>';
+    d.querySelector('.name').textContent=who;
+    d.querySelector('.when').textContent=when+' · needs a real person';
+    d.querySelector('.msg').textContent='“'+text+'”';
+    ownerBox.appendChild(d);
+  }
+
+  sendBtn.addEventListener('click',function(){
+    if(running)return;
+    if(!validate())return;
+    clearTimers();running=true;
+    sendBtn.disabled=true;
+    bizDisplay.textContent=bizName();
+    msgs.innerHTML='';
+    counts={alerts:0,reorders:0,avoided:0};refreshCounters();
+    items.forEach(function(it){it.pending=false;it.restocked=false;});
+    renderShelf();
+    var alertsOn=document.getElementById('alertsToggle').checked;
+    var buffer=bufferVal();
+    var sim=simulateWeek(items,{buffer:buffer,alertsOn:alertsOn});
+    bubble('The week of '+fmtDate(weekStart)+' at '+bizName()+' — jobs using stock Monday to Friday, in order.'+
+      (alertsOn?'':' Alerts are OFF this run — watch what happens.'),'sys');
+    setState('Running the week…','wait');
+    setStatus(alertsOn?
+      'ManBot is watching every count — alerts and ready-to-send reorders will appear as items cross their line.':
+      'Alerts are off — nobody is watching the shelf this week.');
+
+    var idx=0,lastDay=-1;
+    function applyItem(ev){
+      var it=items[ev.idx];
+      it.onHand=ev.onHandAfter;
+      if(ev.kind==='alert'){it.pending=true;it.restocked=false;}
+      if(ev.kind==='delivery'){it.pending=false;it.restocked=true;}
+      if(ev.kind==='stockout'){it.restocked=false;}
+      renderShelf();
+      return it;
+    }
+    function playNext(){
+      if(idx>=sim.events.length){
+        later(function(){
+          running=false;sendBtn.disabled=false;
+          if(sim.stockouts.length){
+            var s0=sim.stockouts[0],it0=items[s0.idx];
+            setState('✖ Week done: '+it0.name+' hit zero mid-job — job delayed','');
+            setStatus('Week done with alerts '+(alertsOn?'on':'off')+': '+counts.alerts+' alerts, '+
+              counts.reorders+' reorders, '+counts.avoided+' stockouts avoided — but '+it0.name+
+              ' hit zero on '+fmtDate(addDays(weekStart,s0.day))+', '+s0.short+' short. That is the cost of no warning: a delayed job, a waiting customer, and an $85 rush-order fee.');
+            showToast('✖ '+it0.name+' ran out mid-job — that’s what the alerts prevent.');
+            bubble('Week wrapped at '+bizName()+' — with a stockout nobody saw coming. Switch alerts on and run it again.','sys');
+          }else{
+            setState('✅ Week done: '+counts.alerts+' alerts, '+counts.reorders+' reorders, '+counts.avoided+' stockouts avoided','live');
+            setStatus('Done: '+counts.alerts+' low-stock alerts, '+counts.reorders+' reorders sent, '+
+              counts.avoided+' stockouts avoided — shelves never hit empty, and no job stalled.');
+            showToast('📦 Week done: '+counts.avoided+' stockouts avoided, zero jobs stalled.');
+            bubble('Week wrapped at '+bizName()+' — every shelf restocked before it hit empty.','sys');
+          }
+        },1600);
+        return;
+      }
+      var ev=sim.events[idx++];
+      if(ev.day!==lastDay){
+        bubble('— '+fmtDate(addDays(weekStart,ev.day)).toUpperCase()+' —','sys');
+        lastDay=ev.day;
+      }
+      var it=applyItem(ev);
+      if(ev.kind==='usage'){
+        bubble('🔧 '+ev.label+' used '+ev.used+' × '+it.name+' — '+ev.onHandAfter+' left.','sys');
+        setStatus(it.name+': '+ev.onHandAfter+' on hand after '+ev.label.toLowerCase()+'.');
+      }else if(ev.kind==='alert'){
+        counts.alerts++;counts.reorders++;refreshCounters();
+        bubble('⚠️ LOW STOCK — '+it.name+' is down to '+ev.onHandAfter+' (reorder point '+it.reorder+
+          '). Alert sent to you, reorder drafted for '+it.supplier+':','sys');
+        sendBiz(reorderMessage(it));
+        later(function(){
+          bubble('✅ You approved — reorder sent to '+it.supplier+', delivery expected '+
+            fmtDate(addDays(weekStart,ev.deliveryDay))+'.','sys');
+        },1200);
+        setStatus('⚠️ '+it.name+' crossed its line at '+ev.onHandAfter+' — reorder of '+ev.qty+
+          ' sent to '+it.supplier+', delivery '+fmtDate(addDays(weekStart,ev.deliveryDay))+'.');
+        showToast('⚠️ Low stock: '+it.name+' — reorder sent to '+it.supplier+'.');
+      }else if(ev.kind==='delivery'){
+        if(ev.avoided){counts.avoided++;refreshCounters();}
+        bubble('🚚 Delivery from '+it.supplier+': '+ev.qty+' × '+it.name+' — shelf back up to '+ev.onHandAfter+'. RESTOCKED ✓','sys');
+        if(ev.neededToday>ev.before){
+          bubble('⚠ That delivery landed just in time — today’s job needs '+ev.neededToday+
+            ' × '+it.name+', and the shelf only had '+ev.before+'. The early warning saved the job.','sys');
+          setStatus('🚚 '+it.name+' restocked just in time — today needs '+ev.neededToday+', shelf had '+ev.before+'.');
+          showToast('🚚 Just in time: '+it.name+' restocked before today’s job needed it.');
+        }else{
+          setStatus('🚚 '+it.name+' restocked to '+ev.onHandAfter+' — shelf healthy again.');
+        }
+      }else if(ev.kind==='low-noalert'){
+        bubble('📉 '+it.name+' is down to '+ev.onHandAfter+' (reorder point '+it.reorder+
+          ') — no alert sent, alerts are off. Nobody notices.','sys');
+        setStatus('📉 '+it.name+' crossed its reorder point at '+ev.onHandAfter+' — with alerts off, no warning went out.');
+      }else if(ev.kind==='still-out'){
+        bubble('✖ Still out of '+it.name+' — '+ev.label.toLowerCase()+' needed '+ev.needed+' and the shelf is bare. Another job stalled.','sys');
+        setStatus('✖ '+it.name+' is still at zero — another job stalled for want of a warning.');
+      }else if(ev.kind==='stockout'){
+        bubble('✖ OUT OF STOCK — '+ev.label.toLowerCase()+' needed '+ev.needed+' × '+it.name+
+          ', shelf had '+(ev.needed-ev.short)+'. Zero left, '+ev.short+' short, job stopped mid-way.','sys');
+        later(function(){
+          bubble('Customer: Wait — my car was supposed to be done today. What happened?','cust');
+          later(function(){
+            sendBiz('I’m so sorry — we ran out of '+it.name.toLowerCase()+' mid-job. We’ve rush-ordered more and yours is first in line the moment it lands. We’ll make it right.');
+          },1100);
+        },1200);
+        setStatus('✖ '+it.name+' hit zero mid-job — job delayed, customer unhappy, $85 rush-order fee. That is the cost of no warning.');
+        showToast('✖ Out of stock mid-job: '+it.name+' — job delayed.');
+      }
+      later(playNext,2600);
+    }
+    later(playNext,600);
+  });
+
+  // Add an item — joins the shelf, visibly.
+  document.getElementById('addBtn').addEventListener('click',function(){
+    var name=document.getElementById('addName').value.trim();
+    var onHand=parseCount(document.getElementById('addOnHand').value);
+    var reorder=parseCount(document.getElementById('addReorder').value);
+    var supplier=document.getElementById('addSupplier').value.trim();
+    if(!name){setStatus('⚠ Name the item first — what are we watching?');return;}
+    if(onHand===null){setStatus('⚠ How many '+name+' are on hand? Use a whole number.');return;}
+    if(reorder===null){setStatus('⚠ Set a reorder point for '+name+' — warn you at what count? Use a whole number.');return;}
+    if(!supplier){setStatus('⚠ Who supplies '+name+'? ManBot needs a name for the reorder message.');return;}
+    var dup=items.some(function(it){return it.name.toLowerCase()===name.toLowerCase();});
+    if(dup){setStatus('⚠ '+name+' is already on the shelf — adjust its count with + / − instead.');return;}
+    items.push({name:name,onHand:onHand,reorder:reorder,
+      reorderQty:Math.max(reorder*2,1),supplier:supplier,pending:false,restocked:false});
+    renderShelf();
+    document.getElementById('addName').value='';
+    document.getElementById('addOnHand').value='';
+    document.getElementById('addReorder').value='';
+    document.getElementById('addSupplier').value='';
+    setStatus('➕ Added: '+name+' — '+onHand+' on hand, warn at '+reorder+', supplier '+supplier+'. ManBot is watching it now.');
+    showToast('🧰 '+name+' added to the shelf.');
+    bubble(name+' added to the shelf — '+onHand+' on hand, reorder point '+reorder+', supplier '+supplier+'.','sys');
+  });
+
+  // Courtesy response queue: common polite phrases always get a warm answer,
+  // so a conversation never ends in silence.
+  var courtesy=[
+    {re:/\b(thank|thanks|thx|appreciate|grateful)\b/i,
+     msg:function(){return 'You\'re welcome! Happy to help — that\'s what '+bizName()+' is here for. 🇺🇸';}},
+    {re:/\b(you\'re welcome|youre welcome|no problem|anytime|my pleasure)\b/i,
+     msg:function(){return 'Anytime! We appreciate you choosing '+bizName()+'.';}},
+    {re:/\b(sorry|apolog)/i,
+     msg:function(){return 'No worries at all — no apology needed. We\'ve got you covered.';}},
+    {re:/\b(good morning)\b/i,
+     msg:function(){return 'Good morning! Thanks for reaching out to '+bizName()+' — how can we help today?';}},
+    {re:/\b(good afternoon)\b/i,
+     msg:function(){return 'Good afternoon! Thanks for reaching out to '+bizName()+' — how can we help today?';}},
+    {re:/\b(good evening)\b/i,
+     msg:function(){return 'Good evening! Thanks for reaching out to '+bizName()+' — how can we help tonight?';}},
+    {re:/^(hi|hello|hey|howdy)\b/i,
+     msg:function(){return 'Hello! Great to hear from you — '+bizName()+' here. What can we do for you?';}},
+    {re:/\b(bye|goodbye|see you|talk soon|have a good|have a great)\b/i,
+     msg:function(){return 'Take care, and thanks again for choosing '+bizName()+'! We\'re here whenever you need us. 🇺🇸';}},
+    {re:/\b(great|awesome|perfect|excellent|wonderful|fantastic|amazing|love it)\b/i,
+     msg:function(){return 'Glad to hear it! We aim to please at '+bizName()+'.';}},
+    {re:/\b(please)\b/i,
+     msg:function(){return 'Of course! Consider it done — we\'ll take care of it right away.';}},
+    {re:/^(ok|okay|sounds good|got it|will do|roger)\b/i,
+     msg:function(){return 'Perfect — we\'ll take it from here and confirm shortly. Thanks for choosing '+bizName()+'!';}},
+    {re:/^(yes|yeah|yep|sure|absolutely|definitely)\b/i,
+     msg:function(){return 'Great — consider it locked in. We\'ll confirm the details shortly!';}},
+    {re:/^(no|nope|not now|maybe later)\b/i,
+     msg:function(){return 'No problem at all — the door\'s always open at '+bizName()+' whenever you\'re ready.';}}
+  ];
+  function courtesyReply(text){
+    for(var i=0;i<courtesy.length;i++){
+      if(courtesy[i].re.test(text))return courtesy[i].msg();
+    }
+    return null;
+  }
+
+  function sendReply(){
+    var text=replyInput.value.trim();
+    if(!text)return;
+    replyInput.value='';
+    bubble('You: '+text,'cust');
+    if(!validate())return;
+    if(/^\s*stop\b/i.test(text)){
+      optedOut=true;
+      setStatus('Alerts paused by reply — ManBot stops low-stock alerts until START.');
+      later(function(){sendBiz('Alerts paused — no more low-stock messages from '+bizName()+' until you reply START. The shelf keeps counting either way.');},900);
+      return;
+    }
+    if(/^\s*start\b/i.test(text)&&optedOut){
+      optedOut=false;
+      setStatus('Alerts resumed — ManBot is watching the shelf again.');
+      later(function(){sendBiz('Alerts back on — ManBot is watching every shelf at '+bizName()+' again. 📦');},900);
+      return;
+    }
+    if(optedOut){
+      later(function(){sendBiz('Alerts are currently paused — reply START and ManBot will watch the shelf again.');},900);
+      return;
+    }
+    if(/\b(deliver|delivery|eta|shipped|shipping|on its way|on the way|arriv|truck)\b/i.test(text)){
+      var pending=items.filter(function(it){return it.pending;});
+      if(pending.length){
+        setStatus('Delivery update confirmed for '+pending.map(function(it){return it.name;}).join(', ')+' — shelf updates the moment it lands.');
+        later(function(){
+          sendBiz('Perfect, thank you — delivery confirmed for '+pending.map(function(it){return it.name;}).join(' and ')+
+            '. We’ll update the shelf the moment it lands and keep the bay clear. — '+bizName());
+        },900);
+      }else{
+        setStatus('Delivery note acknowledged — no reorder is outstanding right now, so ManBot confirmed receipt and flagged nothing.');
+        later(function(){
+          sendBiz('Thanks for the update! Nothing is outstanding on our end right now, but we’ll keep an eye on the shelf and reorder the moment anything runs low. — '+bizName());
+        },900);
+      }
+      return;
+    }
+    if(/\b(reorder|order more|order|restock|running low|low on|out of)\b/i.test(text)){
+      var buffer=bufferVal();
+      var lowest=null;
+      items.forEach(function(it){
+        if(!lowest||(it.onHand-it.reorder)<(lowest.onHand-lowest.reorder))lowest=it;
+      });
+      var st=statusFor(lowest,buffer);
+      if(st==='low'||st==='out'||st==='reorder'){
+        setStatus('Reorder drafted for '+lowest.name+' ('+lowest.onHand+' on hand) — ready for your approval.');
+        bubble('📦 Ready-to-send reorder for '+lowest.supplier+':','sys');
+        later(function(){sendBiz(reorderMessage(lowest));},900);
+      }else{
+        setStatus('Shelves look healthy — lowest item is '+lowest.name+' at '+lowest.onHand+' (reorder point '+lowest.reorder+'). No reorder needed yet.');
+        later(function(){
+          sendBiz('Shelves look healthy right now — the closest item is '+lowest.name+' at '+lowest.onHand+
+            ' on hand, reorder point '+lowest.reorder+'. ManBot will draft the reorder the moment it crosses the line.');
+        },900);
+      }
+      return;
+    }
+    var polite=courtesyReply(text);
+    if(polite){
+      setStatus('ManBot answered with a courtesy reply — no one left hanging.');
+      later(function(){sendBiz(polite);},1100);
+    }else{
+      bubble('🔔 ManBot doesn’t have an answer for that — polite holding reply sent, flagged to you:','sys');
+      flagForOwner('Supplier / owner reply',text,fmtDate(new Date()));
+      setStatus('Unknown reply flagged to your inbox above — acknowledged politely, never guessed at.');
+      later(function(){
+        sendBiz('Great question — let me check with the owner at '+bizName()+' and get you a straight answer. We’ll reply right here shortly.');
+      },900);
+    }
+  }
+  replyBtn.addEventListener('click',sendReply);
+  replyInput.addEventListener('keydown',function(e){if(e.key==='Enter')sendReply();});
+
+  document.getElementById('bizName').addEventListener('input',function(){
+    bizDisplay.textContent=bizName();
+  });
+  document.getElementById('bufferSel').addEventListener('change',function(){
+    renderShelf();
+    var b=bufferVal();
+    setStatus(b===0?'Warning line set: alert at the reorder point.':
+      'Warning line set: alert '+b+' above the reorder point — earlier warning, more breathing room.');
+  });
+  document.getElementById('alertsToggle').addEventListener('change',function(){
+    setStatus(this.checked?'Alerts ON — ManBot warns before empty and drafts the reorder.':
+      'Alerts OFF — run the week and watch an item hit zero mid-job.');
+  });
+
+  // Stock list file the business saves and loads back (CSV).
+  function saveListFile(){
+    if(!document.getElementById('bizName').value.trim()){
+      setStatus('⚠ Add your business name in Settings first.');return;
+    }
+    if(!items.length){
+      setStatus('⚠ Your shelf is empty — nothing to save yet.');return;
+    }
+    var csv=buildStockCSV(items,bizName(),bufferVal());
+    var fname='manbot-stock-list-'+isoDate(new Date())+'.csv';
+    var blob=new Blob([csv],{type:'text/csv'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=fname;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    setStatus('Stock list saved: '+fname+' — all '+items.length+' items, ready to load back any time.');
+    showToast('💾 Stock list saved: '+fname);
+    bubble('Stock list saved ('+fname+') — your shelf, your file, on your device.','sys');
+  }
+  document.getElementById('saveBtn').addEventListener('click',saveListFile);
+
+  loadBtn.addEventListener('click',function(){fileInput.click();});
+  fileInput.addEventListener('change',function(){
+    var file=fileInput.files&&fileInput.files[0];
+    fileInput.value='';
+    if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      var result;
+      try{
+        result=itemsFromRows(parseCSV(String(reader.result||'')));
+      }catch(err){
+        setStatus('⚠ Couldn’t load '+file.name+': '+err.message+'. Your current stock list is untouched.');
+        showToast('⚠ That file couldn’t be loaded — your stock list is untouched.');
+        return;
+      }
+      items=result.list;
+      renderShelf();
+      setStatus('📂 Loaded '+items.length+' items from '+file.name+' — ManBot is watching every count.');
+      showToast('📂 Stock list loaded: '+items.length+' items from '+file.name);
+      bubble('Stock list loaded from '+file.name+' — '+items.length+' items on the shelf, watched against their reorder points.','sys');
+    };
+    reader.onerror=function(){
+      setStatus('⚠ Couldn’t read '+file.name+' — your current stock list is untouched.');
+      showToast('⚠ That file couldn’t be read — your stock list is untouched.');
+    };
+    reader.readAsText(file);
+  });
+
+  resetBtn.addEventListener('click',function(){
+    clearTimers();running=false;optedOut=false;
+    counts={alerts:0,reorders:0,avoided:0};flagCount=0;
+    refreshCounters();
+    ownerBox.innerHTML='<div class="empty">Nothing flagged yet — anything ManBot can’t answer will land here.</div>';
+    items=defaultItems();
+    weekStart=nextMonday();
+    renderShelf();
+    msgs.innerHTML='<div class="bubble sys">A busy week of jobs ahead, and two items will cross their reorder point. Run the week and watch ManBot warn you early, send the reorder, and land the delivery before the shelf hits empty.</div>';
+    setState('Shelves are stocked — hit “Run the week”','');
+    setStatus('Demo reset — shelf back to the six defaults.');
+    sendBtn.disabled=false;replyInput.value='';
+    bizDisplay.textContent=bizName();
+  });
+
+  renderShelf();
+  refreshCounters();
+})();
+
+</script>
+</body>
+</html>
