@@ -217,6 +217,19 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
   .qtybtn:hover{background:#eef3ff}
   .qtycount{font-weight:800;color:var(--navy);font-size:1.15rem;min-width:34px;text-align:center}
   .qtyhint{color:var(--muted);font-size:.85rem;font-weight:600}
+  .formmsg{display:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:.92rem;margin-top:12px}
+  .formmsg.show{display:block}
+  .formmsg.err{background:#fbe3e7;border:1px solid #e5a3ae;color:#7a1626}
+  .formmsg.ok{background:#e3f5ea;border:1px solid #9fd8b8;color:#0d5c33}
+  input.invalid{border-color:var(--red)!important;outline:2px solid rgba(178,34,52,.35)}
+  .stockrow.flash{animation:flashrow 1.6s ease}
+  @keyframes flashrow{0%{background:#fff3cf;border-color:var(--gold)}100%{background:#fbfdff}}
+  .posgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:6px 0 4px}
+  .posbtn{background:#fff;color:var(--navy);border:2px solid var(--line);border-radius:12px;padding:13px 8px;font-weight:800;cursor:pointer;font-size:.98rem}
+  .posbtn:hover{border-color:var(--blue)}
+  .posbtn.active{border-color:var(--red);background:#fdf1f3}
+  .posstatus{font-weight:800;color:var(--navy);margin-top:14px}
+  .parinput{width:64px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:.92rem;font-family:inherit;font-weight:800;color:var(--navy);text-align:center}
 </style>
 </head>
 <body>
@@ -232,7 +245,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
   <div class="wrap">
     <img class="hero-avatar" src="manbot-avatar.webp" alt="ManBot avatar" style="width:130px;height:150px;object-fit:cover;object-position:50% 5%;border-radius:16px;margin-bottom:14px">
     <h1>Low-Stock Alerter</h1>
-    <p>Never run out mid-job again. ManBot watches your shelves, warns you before you hit empty, and has the reorder ready to send — so the part is there when the job needs it.</p>
+    <p>Never run out mid-job again. ManBot watches your shelves, warns you before you hit empty, and has the reorder ready to send. Restaurants: connect your POS or Google Sheets and every sale keeps your par counts for you.</p>
     <span class="price-tag">$19/mo · BOGO mix-and-match · in All Access $149/mo</span>
   </div>
 </div>
@@ -291,7 +304,31 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
       </div>
       <label for="addSupplier">Supplier</label>
       <input type="text" id="addSupplier" placeholder="e.g. West Texas Auto Parts">
-      <button class="ghostbtn" id="addBtn">➕ Add to shelf</button>
+      <button class="ghostbtn" id="addBtn" type="button">➕ Add to shelf</button>
+      <p class="formmsg" id="addMsg" role="alert"></p>
+    </div>
+
+    <div class="panel">
+      <h2>🍔 Connect your POS — restaurants</h2>
+      <p class="hint">Link the register you already use, or a Google Sheet, and ManBot watches sales to keep your par counts — every burger sold counts the patties, buns, and cheese down, and crossing par drafts the reorder for your approval.</p>
+      <div class="posgrid" id="posGrid">
+        <button type="button" class="posbtn" data-pos="Square">Square</button>
+        <button type="button" class="posbtn" data-pos="Toast">Toast</button>
+        <button type="button" class="posbtn" data-pos="Clover">Clover</button>
+        <button type="button" class="posbtn" data-pos="Lightspeed">Lightspeed</button>
+        <button type="button" class="posbtn" data-pos="Google Sheets">Google Sheets</button>
+      </div>
+      <div id="posPanel" style="display:none">
+        <label for="posKey" id="posKeyLabel">Square API key</label>
+        <input type="text" id="posKey" autocomplete="off" placeholder="Paste your API key">
+        <p class="hint" style="margin-top:8px">Demo only — nothing you type here is sent or stored. In the live version your key stays in secure storage, never on the page, and ManBot only reads your sales totals.</p>
+        <button class="bigbtn" id="posConnectBtn" type="button" style="margin-top:6px">Connect</button>
+      </div>
+      <p class="formmsg" id="posMsg" role="alert"></p>
+      <p class="posstatus" id="posStatus">Not connected — pick your system above to try it.</p>
+      <button class="bigbtn" id="posSalesBtn" type="button" style="display:none;margin-top:12px">🍔 Sales come in — simulate a day</button>
+      <button class="ghostbtn" id="posDisconnectBtn" type="button" style="display:none">Disconnect &amp; back to the auto shelf</button>
+      <p class="hint" style="margin-top:12px">This demo simulates the connection so you can see the flow. The live version connects to your real POS or Sheet and counts real sales against the par levels you set.</p>
     </div>
 
     <div class="panel">
@@ -330,6 +367,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
   <div class="panel"><h2>⚠️ Warned before empty</h2><p class="hint">ManBot watches every count against its reorder point and warns you while there’s still time — not when the shelf is bare and the customer is waiting.</p></div>
   <div class="panel"><h2>📦 Reorder ready to send</h2><p class="hint">The supplier message is already written in your words. You glance, you approve, the delivery is on its way.</p></div>
   <div class="panel"><h2>🧰 Jobs never stall</h2><p class="hint">No mid-job parts runs, no delayed customers, no rush-order fees — the shelf is restocked before the job needs it.</p></div>
+  <div class="panel"><h2>🍔 POS-connected par counts</h2><p class="hint">Square, Toast, Clover, Lightspeed, or a Google Sheet — sales come in, stock counts itself down, and crossing par drafts the reorder. No clipboard counts at close.</p></div>
 </div>
 
 <section class="trustbar" aria-label="ManBot values">
@@ -516,9 +554,10 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     lines.push(esc(biz+' — Stock List'));
     lines.push(esc(list.length+' items watched'));
     lines.push('');
-    lines.push(['Item','On Hand','Reorder Point','Reorder Qty','Supplier','Status'].map(esc).join(','));
+    lines.push(['Item','On Hand','Reorder Point','Par Level','Reorder Qty','Supplier','Status'].map(esc).join(','));
     list.forEach(function(it){
-      lines.push([esc(it.name),esc(it.onHand),esc(it.reorder),esc(it.reorderQty),
+      lines.push([esc(it.name),esc(it.onHand),esc(it.reorder),
+        esc(it.par!=null?it.par:''),esc(it.reorderQty),
         esc(it.supplier),esc(STATUS_LABELS[statusFor(it,buffer)])].join(','));
     });
     lines.push('');
@@ -526,9 +565,94 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     return lines.join('\r\n');
   }
   function parseCount(s){
-    s=String(s==null?'':s).trim();
+    s=String(s==null?'':s).trim().replace(/,/g,'');
     if(!/^\d+$/.test(s))return null;
     return parseInt(s,10);
+  }
+  // Add-an-item validation, pure so every case is testable. Returns the
+  // field to highlight plus a named warning, or the finished shelf item.
+  function validateAddItem(fields,existingNames){
+    var name=String(fields.name||'').trim();
+    var supplier=String(fields.supplier||'').trim();
+    if(!name)return {ok:false,field:'addName',error:'⚠ Name the item first — what are we watching?'};
+    var onHand=parseCount(fields.onHand);
+    if(onHand===null)return {ok:false,field:'addOnHand',error:'⚠ How many '+name+' are on hand? Use a whole number, like 12.'};
+    var reorder=parseCount(fields.reorder);
+    if(reorder===null)return {ok:false,field:'addReorder',error:'⚠ Set a reorder point for '+name+' — warn you at what count? Use a whole number, like 5.'};
+    if(!supplier)return {ok:false,field:'addSupplier',error:'⚠ Who supplies '+name+'? ManBot needs a name for the reorder message.'};
+    var dup=(existingNames||[]).some(function(n){return String(n).toLowerCase()===name.toLowerCase();});
+    if(dup)return {ok:false,field:'addName',error:'⚠ '+name+' is already on the shelf — adjust its count with + / − instead.'};
+    return {ok:true,item:{name:name,onHand:onHand,reorder:reorder,par:null,
+      reorderQty:Math.max(reorder*2,1),supplier:supplier,pending:false,restocked:false}};
+  }
+  // POS connection validation, pure. Any non-empty key or sheet link
+  // connects in the demo; empty is a named warning, never silent.
+  function validatePosConnect(system,key){
+    if(!system)return {ok:false,error:'⚠ Pick your system first — Square, Toast, Clover, Lightspeed, or Google Sheets.'};
+    if(!String(key||'').trim()){
+      return {ok:false,error:system==='Google Sheets'?
+        '⚠ Paste your Google Sheet link first — ManBot needs to know which sheet to read.':
+        '⚠ Paste your '+system+' API key first — in the live version it stays in secure storage, never on the page.'};
+    }
+    return {ok:true,system:system};
+  }
+  // A restaurant day of sales, by shelf position: lunch rush, dinner rush.
+  // Each sale counts ingredients down by recipe usage.
+  var SALES_PLAN=[
+    {label:'Lunch rush — 55 burgers, 14 chicken sandwiches, fries all around',uses:[55,55,18,52,2,14]},
+    {label:'Dinner rush — 38 burgers, 12 chicken sandwiches, shakes flying',uses:[38,38,16,38,2,12]}
+  ];
+  // Pure sales simulation: sales deplete stock, crossing par drafts the
+  // reorder, deliveries land next morning. The page plays these dated
+  // events back in order, so the math on screen is the math tested here.
+  function simulateSales(input,plan,opts){
+    var alertsOn=!opts||opts.alertsOn!==false;
+    var items=input.map(function(it){
+      return {name:it.name,onHand:it.onHand,reorder:it.reorder,par:it.par,
+        reorderQty:it.reorderQty,supplier:it.supplier,
+        pending:false,restocked:false,warnedNoAlert:false,stockedOut:false};
+    });
+    var events=[],seq=0,deliveries=[];
+    var counts={alerts:0,reorders:0,avoided:0};
+    plan.forEach(function(sale){
+      events.push({day:0,seq:seq++,kind:'sale',label:sale.label});
+      items.forEach(function(it,idx){
+        var use=sale.uses[idx]||0;
+        if(!use)return;
+        if(use>it.onHand){
+          events.push({day:0,seq:seq++,kind:'stockout',idx:idx,used:it.onHand,
+            needed:use,short:use-it.onHand,onHandAfter:0,label:sale.label});
+          it.onHand=0;it.stockedOut=true;it.restocked=false;
+          return;
+        }
+        it.onHand-=use;
+        events.push({day:0,seq:seq++,kind:'usage',idx:idx,used:use,onHandAfter:it.onHand});
+        var par=it.par!=null?it.par:it.reorder;
+        if(it.onHand<=par&&!it.pending){
+          if(alertsOn){
+            it.pending=true;it.restocked=false;
+            counts.alerts++;counts.reorders++;
+            deliveries.push({idx:idx,qty:it.reorderQty});
+            events.push({day:0,seq:seq++,kind:'alert',idx:idx,onHandAfter:it.onHand,
+              deliveryDay:1,qty:it.reorderQty});
+          }else if(!it.warnedNoAlert){
+            it.warnedNoAlert=true;
+            events.push({day:0,seq:seq++,kind:'low-noalert',idx:idx,onHandAfter:it.onHand});
+          }
+        }
+      });
+    });
+    deliveries.forEach(function(d){
+      var it=items[d.idx],before=it.onHand;
+      it.onHand+=d.qty;it.pending=false;it.restocked=true;
+      var par=it.par!=null?it.par:it.reorder;
+      var avoided=before<=par;
+      if(avoided)counts.avoided++;
+      events.push({day:1,seq:seq++,kind:'delivery',idx:d.idx,qty:d.qty,
+        before:before,onHandAfter:it.onHand,avoided:avoided});
+    });
+    events.sort(function(a,b){return a.day-b.day||a.seq-b.seq;});
+    return {events:events,items:items,counts:counts};
   }
   // Turn CSV rows into shelf items. Accepts a list saved by this app or a
   // simple spreadsheet with item, on hand, reorder point, supplier columns.
@@ -542,7 +666,8 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
       if(lower.indexOf('item')>-1&&lower.indexOf('on hand')>-1){
         headerIdx=i;
         cols={name:lower.indexOf('item'),onHand:lower.indexOf('on hand'),
-          reorder:lower.indexOf('reorder point'),qty:lower.indexOf('reorder qty'),
+          reorder:lower.indexOf('reorder point'),par:lower.indexOf('par level'),
+          qty:lower.indexOf('reorder qty'),
           supplier:lower.indexOf('supplier')};
         break;
       }
@@ -550,7 +675,7 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     var data;
     if(headerIdx>-1){data=rows.slice(headerIdx+1);}
     else{
-      cols={name:0,onHand:1,reorder:2,supplier:3,qty:-1};
+      cols={name:0,onHand:1,reorder:2,supplier:3,qty:-1,par:-1};
       data=rows;
       var wide=data.some(function(r){return r.length>=4&&clean(r[0])!=='';});
       if(!wide)throw new Error('no item/on hand/reorder point/supplier columns found — each row needs at least an item, a count, a reorder point, and a supplier');
@@ -573,8 +698,13 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
       if(qty===null||qty<1)throw new Error('row '+rowNum+' ('+name+') has an unreadable reorder quantity "'+qtyRaw+'"');
       var supplier=get(cols.supplier);
       if(!supplier)throw new Error('row '+rowNum+' ('+name+') has no supplier');
-      list.push({name:name,onHand:onHand,reorder:reorder,reorderQty:qty,
-        supplier:supplier,pending:false,restocked:false});
+      var parRaw=get(cols.par),par=null;
+      if(parRaw!==''){
+        par=parseCount(parRaw);
+        if(par===null)throw new Error('row '+rowNum+' ('+name+') has an unreadable par level "'+parRaw+'" — use a whole number');
+      }
+      list.push({name:name,onHand:onHand,reorder:par!=null?par:reorder,par:par,
+        reorderQty:qty,supplier:supplier,pending:false,restocked:false});
     });
     if(!list.length)throw new Error('no items found in that file');
     return {list:list};
@@ -591,7 +721,18 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
       {name:'Shop towels (packs)',onHand:16,reorder:6,reorderQty:12,supplier:'West Texas Auto Parts',pending:false,restocked:false}
     ];
   }
+  function restaurantItems(){
+    return [
+      {name:'Burger patties',onHand:120,reorder:40,par:40,reorderQty:120,supplier:'West Texas Foodservice',pending:false,restocked:false},
+      {name:'Buns',onHand:96,reorder:36,par:36,reorderQty:96,supplier:'West Texas Foodservice',pending:false,restocked:false},
+      {name:'Fries (lbs)',onHand:60,reorder:20,par:20,reorderQty:60,supplier:'West Texas Foodservice',pending:false,restocked:false},
+      {name:'Cheese slices',onHand:140,reorder:48,par:48,reorderQty:144,supplier:'West Texas Foodservice',pending:false,restocked:false},
+      {name:'Soda syrup (boxes)',onHand:5,reorder:2,par:2,reorderQty:4,supplier:'Permian Beverage',pending:false,restocked:false},
+      {name:'Chicken breasts',onHand:48,reorder:16,par:16,reorderQty:48,supplier:'West Texas Foodservice',pending:false,restocked:false}
+    ];
+  }
   var items=defaultItems();
+  var posSystem=null,savedShelf=null,savedBiz=null;
   var weekStart=nextMonday();
 
   function later(fn,ms){timers.push(setTimeout(fn,ms));}
@@ -635,12 +776,27 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
         '<div class="qtyctl"><button type="button" class="qtybtn" data-act="minus" aria-label="Use one">−</button>'+
         '<span class="qtycount"></span>'+
         '<button type="button" class="qtybtn" data-act="plus" aria-label="Add one">+</button>'+
-        '<span class="qtyhint">on hand · reorder at '+it.reorder+'</span></div>';
+        '<span class="qtyhint">on hand · '+(it.par!=null?
+          'par level <input class="parinput" type="text" inputmode="numeric" value="'+it.par+'" aria-label="Par level for '+it.name.replace(/"/g,'')+'">':
+          'reorder at '+it.reorder)+'</span></div>';
       d.querySelector('.who').textContent=it.name;
       d.querySelector('.what').textContent='Supplier: '+it.supplier+' · reorder '+it.reorderQty+' at a time';
       d.querySelector('.qtycount').textContent=it.onHand;
       d.querySelectorAll('.qtybtn').forEach(function(btn){
         btn.addEventListener('click',function(){adjustCount(idx,btn.getAttribute('data-act'));});
+      });
+      var parInput=d.querySelector('.parinput');
+      if(parInput)parInput.addEventListener('change',function(){
+        var v=parseCount(parInput.value);
+        if(v===null){
+          parInput.classList.add('invalid');
+          setStatus('⚠ Par level for '+it.name+' must be a whole number — still set at '+it.par+'.');
+          showToast('⚠ Par level must be a whole number — '+it.name+' par unchanged at '+it.par+'.');
+          parInput.value=it.par;return;
+        }
+        it.par=v;it.reorder=v;renderShelf();
+        setStatus('🍔 Par level for '+it.name+' set to '+v+' — ManBot drafts the reorder the moment sales count it down to par.');
+        showToast('🍔 '+it.name+' par level: '+v);
       });
       shelfList.appendChild(d);
     });
@@ -808,28 +964,208 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
     later(playNext,600);
   });
 
-  // Add an item — joins the shelf, visibly.
+  // Add an item — joins the shelf, visibly. Every rejection shows an
+  // inline warning right under the button (plus toast + status) and
+  // highlights the field to fix, so a tap never looks like it did nothing.
+  function formMsg(id,text,ok){
+    var el=document.getElementById(id);
+    el.textContent=text;
+    el.className='formmsg show '+(ok?'ok':'err');
+  }
   document.getElementById('addBtn').addEventListener('click',function(){
-    var name=document.getElementById('addName').value.trim();
-    var onHand=parseCount(document.getElementById('addOnHand').value);
-    var reorder=parseCount(document.getElementById('addReorder').value);
-    var supplier=document.getElementById('addSupplier').value.trim();
-    if(!name){setStatus('⚠ Name the item first — what are we watching?');return;}
-    if(onHand===null){setStatus('⚠ How many '+name+' are on hand? Use a whole number.');return;}
-    if(reorder===null){setStatus('⚠ Set a reorder point for '+name+' — warn you at what count? Use a whole number.');return;}
-    if(!supplier){setStatus('⚠ Who supplies '+name+'? ManBot needs a name for the reorder message.');return;}
-    var dup=items.some(function(it){return it.name.toLowerCase()===name.toLowerCase();});
-    if(dup){setStatus('⚠ '+name+' is already on the shelf — adjust its count with + / − instead.');return;}
-    items.push({name:name,onHand:onHand,reorder:reorder,
-      reorderQty:Math.max(reorder*2,1),supplier:supplier,pending:false,restocked:false});
+    ['addName','addOnHand','addReorder','addSupplier'].forEach(function(id){
+      document.getElementById(id).classList.remove('invalid');
+    });
+    var result=validateAddItem({
+      name:document.getElementById('addName').value,
+      onHand:document.getElementById('addOnHand').value,
+      reorder:document.getElementById('addReorder').value,
+      supplier:document.getElementById('addSupplier').value
+    },items.map(function(it){return it.name;}));
+    if(!result.ok){
+      formMsg('addMsg',result.error,false);
+      setStatus(result.error);
+      showToast(result.error);
+      var field=document.getElementById(result.field);
+      field.classList.add('invalid');
+      field.focus();
+      return;
+    }
+    var item=result.item;
+    items.push(item);
     renderShelf();
-    document.getElementById('addName').value='';
-    document.getElementById('addOnHand').value='';
-    document.getElementById('addReorder').value='';
-    document.getElementById('addSupplier').value='';
-    setStatus('➕ Added: '+name+' — '+onHand+' on hand, warn at '+reorder+', supplier '+supplier+'. ManBot is watching it now.');
-    showToast('🧰 '+name+' added to the shelf.');
-    bubble(name+' added to the shelf — '+onHand+' on hand, reorder point '+reorder+', supplier '+supplier+'.','sys');
+    ['addName','addOnHand','addReorder','addSupplier'].forEach(function(id){
+      document.getElementById(id).value='';
+    });
+    var okText='➕ Added: '+item.name+' — '+item.onHand+' on hand, warn at '+item.reorder+
+      ', supplier '+item.supplier+'. ManBot is watching it now.';
+    formMsg('addMsg',okText,true);
+    setStatus(okText);
+    showToast('🧰 '+item.name+' added to the shelf.');
+    bubble(item.name+' added to the shelf — '+item.onHand+' on hand, reorder point '+
+      item.reorder+', supplier '+item.supplier+'.','sys');
+    var rows=shelfList.querySelectorAll('.stockrow');
+    var newRow=rows[rows.length-1];
+    if(newRow){
+      newRow.classList.add('flash');
+      if(newRow.scrollIntoView)newRow.scrollIntoView({block:'nearest',behavior:'smooth'});
+    }
+  });
+
+  // --- Connect your POS (demo simulation, honest copy in the panel) ---
+  var posPanel=document.getElementById('posPanel'),
+      posKey=document.getElementById('posKey'),
+      posKeyLabel=document.getElementById('posKeyLabel'),
+      posStatus=document.getElementById('posStatus'),
+      posSalesBtn=document.getElementById('posSalesBtn'),
+      posDisconnectBtn=document.getElementById('posDisconnectBtn'),
+      chosenPos=null;
+  document.querySelectorAll('.posbtn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      chosenPos=btn.getAttribute('data-pos');
+      document.querySelectorAll('.posbtn').forEach(function(b){
+        b.classList.toggle('active',b===btn);
+      });
+      posPanel.style.display='block';
+      if(chosenPos==='Google Sheets'){
+        posKeyLabel.textContent='Google Sheet link';
+        posKey.type='text';
+        posKey.placeholder='Paste your sheet link';
+      }else{
+        posKeyLabel.textContent=chosenPos+' API key';
+        posKey.type='password';
+        posKey.placeholder='Paste your '+chosenPos+' API key';
+      }
+      document.getElementById('posConnectBtn').textContent='Connect '+chosenPos;
+      posKey.classList.remove('invalid');
+      posKey.focus();
+    });
+  });
+  document.getElementById('posConnectBtn').addEventListener('click',function(){
+    var result=validatePosConnect(chosenPos,posKey.value);
+    if(!result.ok){
+      formMsg('posMsg',result.error,false);
+      setStatus(result.error);
+      showToast(result.error);
+      posKey.classList.add('invalid');
+      posKey.focus();
+      return;
+    }
+    posKey.classList.remove('invalid');
+    posKey.value=''; // demo: the key is never kept, sent, or stored
+    if(!posSystem){
+      savedShelf=items;
+      savedBiz=document.getElementById('bizName').value;
+    }
+    posSystem=result.system;
+    items=restaurantItems();
+    if(document.getElementById('bizName').value.trim()==='Sunset Auto Repair'){
+      document.getElementById('bizName').value='Sunset Burger Co.';
+      bizDisplay.textContent=bizName();
+    }
+    renderShelf();
+    posStatus.textContent='✅ CONNECTED ✓ '+posSystem+' — sales will count against your par levels. (Demo connection — nothing was sent or stored.)';
+    formMsg('posMsg','✅ Connected to '+posSystem+' (demo). The shelf above is now a restaurant shelf with par levels — hit “Sales come in” and watch a day of sales count it down.',true);
+    setStatus('✅ CONNECTED ✓ '+posSystem+' — par levels are on the shelf. Run “Sales come in” to watch lunch and dinner count stock down.');
+    showToast('✅ CONNECTED ✓ '+posSystem+' — par counts on.');
+    bubble('✅ '+posSystem+' connected (demo) — every sale now counts against par at '+bizName()+'.','sys');
+    posSalesBtn.style.display='block';
+    posDisconnectBtn.style.display='block';
+    posPanel.style.display='none';
+  });
+  posDisconnectBtn.addEventListener('click',function(){
+    if(running){setStatus('⚠ Sales are coming in — let the day finish, then disconnect.');return;}
+    posSystem=null;chosenPos=null;
+    if(savedShelf){items=savedShelf;savedShelf=null;}
+    if(savedBiz!==null){document.getElementById('bizName').value=savedBiz;savedBiz=null;bizDisplay.textContent=bizName();}
+    renderShelf();
+    document.querySelectorAll('.posbtn').forEach(function(b){b.classList.remove('active');});
+    posStatus.textContent='Not connected — pick your system above to try it.';
+    formMsg('posMsg','Disconnected — back to your regular shelf. Nothing was ever sent or stored in this demo.',true);
+    setStatus('POS disconnected — regular shelf restored.');
+    posSalesBtn.style.display='none';
+    posDisconnectBtn.style.display='none';
+  });
+  posSalesBtn.addEventListener('click',function(){
+    if(running)return;
+    if(!posSystem){
+      formMsg('posMsg','⚠ Connect your POS or Google Sheet first — then sales can come in.',false);
+      setStatus('⚠ Connect your POS or Google Sheet first — then sales can come in.');
+      return;
+    }
+    if(!validate())return;
+    clearTimers();running=true;
+    posSalesBtn.disabled=true;sendBtn.disabled=true;
+    bizDisplay.textContent=bizName();
+    msgs.innerHTML='';
+    counts={alerts:0,reorders:0,avoided:0};refreshCounters();
+    items.forEach(function(it){it.pending=false;it.restocked=false;});
+    renderShelf();
+    var alertsOn=document.getElementById('alertsToggle').checked;
+    var sim=simulateSales(items,SALES_PLAN,{alertsOn:alertsOn});
+    var today=new Date();
+    bubble('A day of sales at '+bizName()+' coming through '+posSystem+
+      ' — every sale counts ingredients down against par.'+
+      (alertsOn?'':' Alerts are OFF — watch par get crossed with no reorder.'),'sys');
+    setState('Sales coming in via '+posSystem+'…','wait');
+    setStatus('🍔 Sales are coming in through '+posSystem+' — ManBot is counting every ingredient against par.');
+    var idx=0,lastDay=-1;
+    function playNext(){
+      if(idx>=sim.events.length){
+        later(function(){
+          running=false;posSalesBtn.disabled=false;sendBtn.disabled=false;
+          setState('✅ Day done: '+counts.alerts+' par alerts, '+counts.reorders+' reorders, '+counts.avoided+' stockouts avoided','live');
+          setStatus('Done: '+counts.alerts+' items crossed par, '+counts.reorders+' reorders drafted for your approval, '+
+            counts.avoided+' stockouts avoided — deliveries land tomorrow morning, shelves ready for the next rush.');
+          showToast('🍔 Day done: '+counts.reorders+' reorders ready, zero 86’d items.');
+          bubble('Day wrapped at '+bizName()+' — par counts held, reorders ready, nothing 86’d.','sys');
+        },1600);
+        return;
+      }
+      var ev=sim.events[idx++];
+      if(ev.day!==lastDay){
+        bubble('— '+fmtDate(addDays(today,ev.day)).toUpperCase()+(ev.day===1?' · DELIVERIES':'')+' —','sys');
+        lastDay=ev.day;
+      }
+      var it=ev.idx!=null?items[ev.idx]:null;
+      if(ev.kind==='sale'){
+        bubble('🍔 '+ev.label+'.','sys');
+        setStatus('🍔 '+ev.label+' — counting ingredients down against par…');
+      }else if(ev.kind==='usage'){
+        it.onHand=ev.onHandAfter;renderShelf();
+        bubble('🧾 Sales used '+ev.used+' × '+it.name+' — '+ev.onHandAfter+' left (par '+(it.par!=null?it.par:it.reorder)+').','sys');
+        setStatus(it.name+': '+ev.onHandAfter+' left, par '+(it.par!=null?it.par:it.reorder)+'.');
+      }else if(ev.kind==='alert'){
+        it.onHand=ev.onHandAfter;it.pending=true;it.restocked=false;renderShelf();
+        counts.alerts++;counts.reorders++;refreshCounters();
+        bubble('⚠️ BELOW PAR — '+it.name+' is down to '+ev.onHandAfter+' (par '+(it.par!=null?it.par:it.reorder)+
+          '). Alert sent to you, reorder drafted for '+it.supplier+':','sys');
+        sendBiz(reorderMessage(it));
+        later(function(){
+          bubble('✅ You approved — reorder sent to '+it.supplier+', delivery expected '+
+            fmtDate(addDays(today,1))+'.','sys');
+        },1200);
+        setStatus('⚠️ '+it.name+' crossed par at '+ev.onHandAfter+' — reorder of '+ev.qty+' sent to '+it.supplier+'.');
+        showToast('⚠️ Below par: '+it.name+' — reorder sent to '+it.supplier+'.');
+      }else if(ev.kind==='delivery'){
+        it.onHand=ev.onHandAfter;it.pending=false;it.restocked=true;renderShelf();
+        if(ev.avoided){counts.avoided++;refreshCounters();}
+        bubble('🚚 Delivery from '+it.supplier+': '+ev.qty+' × '+it.name+' — back up to '+ev.onHandAfter+', above par. RESTOCKED ✓','sys');
+        setStatus('🚚 '+it.name+' restocked to '+ev.onHandAfter+' — ready for the next rush.');
+      }else if(ev.kind==='low-noalert'){
+        it.onHand=ev.onHandAfter;renderShelf();
+        bubble('📉 '+it.name+' is down to '+ev.onHandAfter+' (par '+(it.par!=null?it.par:it.reorder)+
+          ') — alerts are off, no reorder drafted. Nobody notices until it 86’s.','sys');
+        setStatus('📉 '+it.name+' crossed par at '+ev.onHandAfter+' — with alerts off, no reorder went out.');
+      }else if(ev.kind==='stockout'){
+        it.onHand=0;it.restocked=false;renderShelf();
+        bubble('✖ 86’D — '+it.name+' ran out mid-rush, '+ev.short+' short. That menu item is off the board.','sys');
+        setStatus('✖ '+it.name+' hit zero mid-rush — 86’d. That is the cost of no par warning.');
+        showToast('✖ 86’d: '+it.name+' — that is what par alerts prevent.');
+      }
+      later(playNext,2200);
+    }
+    later(playNext,600);
   });
 
   // Courtesy response queue: common polite phrases always get a warm answer,
@@ -1008,6 +1344,15 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
 
   resetBtn.addEventListener('click',function(){
     clearTimers();running=false;optedOut=false;
+    posSystem=null;chosenPos=null;savedShelf=null;
+    if(savedBiz!==null){document.getElementById('bizName').value=savedBiz;savedBiz=null;}
+    document.querySelectorAll('.posbtn').forEach(function(b){b.classList.remove('active');});
+    posPanel.style.display='none';
+    posSalesBtn.style.display='none';posSalesBtn.disabled=false;
+    posDisconnectBtn.style.display='none';
+    posStatus.textContent='Not connected — pick your system above to try it.';
+    document.getElementById('posMsg').className='formmsg';
+    document.getElementById('addMsg').className='formmsg';
     counts={alerts:0,reorders:0,avoided:0};flagCount=0;
     refreshCounters();
     ownerBox.innerHTML='<div class="empty">Nothing flagged yet — anything ManBot can’t answer will land here.</div>';
