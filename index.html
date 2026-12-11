@@ -243,6 +243,25 @@ header .brand{font-size:3rem;line-height:1;align-self:center;white-space:nowrap}
 header .nav nav{display:flex;align-items:center}
 @media(max-width:820px){header .brand{font-size:1.9rem}}
 
+/* Low-Stock pricing tiers 2026-12-10: priced by stocked items (up to 50 $19 / 51–200 $39 / 201–500 $79 / 501+ $129) */
+.tier-picker-wrap{padding-top:28px}
+.tier-picker{background:#fff;border:1px solid var(--line);border-top:5px solid var(--red);border-radius:16px;padding:24px;box-shadow:0 6px 20px rgba(10,31,68,.07);text-align:center}
+.tier-picker h2{color:var(--navy);font-size:1.3rem;margin-bottom:6px}
+.tier-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.tier-card{background:#fbfdff;border:2px solid var(--line);border-radius:14px;padding:16px 10px;cursor:pointer;font-family:inherit;text-align:center}
+.tier-card:hover{border-color:var(--blue)}
+.tier-card:focus-visible{outline:3px solid var(--gold)}
+.tier-card.selected{border-color:var(--red);background:linear-gradient(180deg,#fff8e1,#fdf0d5);box-shadow:0 0 0 3px rgba(242,193,78,.55)}
+.tier-card .tier-band{display:block;font-weight:800;color:var(--navy);font-size:1rem}
+.tier-card .tier-price{display:block;font-weight:800;color:var(--red);font-size:1.35rem;margin-top:4px}
+.tier-card.selected .tier-price{color:var(--navy)}
+.tier-card .tier-check{display:block;font-weight:800;color:var(--gold);font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;margin-top:6px;min-height:1.1em}
+.tier-selected{font-weight:800;color:var(--navy);margin-top:16px;font-size:1.05rem}
+.tier-selected .gold{color:#9a6a00}
+#tierMsg{max-width:560px;margin:10px auto 0;text-align:center}
+@media(max-width:820px){.tier-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.tier-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -259,11 +278,26 @@ header .nav nav{display:flex;align-items:center}
     <div class="hero-copy">
     <h1>Low-Stock Alerter</h1>
     <p>Never run out mid-job again. ManBot watches your shelves, warns you before you hit empty, and has the reorder ready to send. Restaurants: connect your POS or Google Sheets and every sale keeps your par counts for you.</p>
-    <span class="price-tag">$19/mo · BOGO mix-and-match · in All Access $149/mo</span>
+    <span class="price-tag"><span id="heroPrice">$19/mo</span> · BOGO mix-and-match · in All Access $199/mo</span>
     </div>
     <img class="banner-avatar" src="manbot-avatar.webp" alt="ManBot avatar">
   </div>
 </div>
+
+<section class="wrap tier-picker-wrap" aria-label="Choose your pricing tier">
+  <div class="tier-picker">
+    <h2>Choose your size — priced by items stocked</h2>
+    <p class="hint" style="margin-bottom:0">Pick the band that fits your shelf. The price updates everywhere on this page, and your choice carries into the email when you get started.</p>
+    <div class="tier-grid" role="group" aria-label="Low-Stock Alerter pricing tiers">
+      <button type="button" class="tier-card selected" data-tier="0" aria-pressed="true"><span class="tier-band">Up to 50 items</span><span class="tier-price">$19/mo</span><span class="tier-check">✓ Selected</span></button>
+      <button type="button" class="tier-card" data-tier="1" aria-pressed="false"><span class="tier-band">51–200 items</span><span class="tier-price">$39/mo</span><span class="tier-check"></span></button>
+      <button type="button" class="tier-card" data-tier="2" aria-pressed="false"><span class="tier-band">201–500 items</span><span class="tier-price">$79/mo</span><span class="tier-check"></span></button>
+      <button type="button" class="tier-card" data-tier="3" aria-pressed="false"><span class="tier-band">501+ items</span><span class="tier-price">$129/mo</span><span class="tier-check"></span></button>
+    </div>
+    <p class="tier-selected" id="tierSelected" aria-live="polite">Up to 50 items — $19/mo</p>
+    <p class="formmsg ok" id="tierMsg" role="status"></p>
+  </div>
+</section>
 
 <div class="wrap demo">
   <div>
@@ -372,8 +406,8 @@ header .nav nav{display:flex;align-items:center}
 
     <div class="panel" style="text-align:center">
       <h2>Never run out mid-job again?</h2>
-      <p class="hint">$19/mo on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $149/mo. Pair it with the $99 Top Tier Bundle — first 100 customers lock that bundle at $79/mo for life.</p>
-      <a class="bigbtn" href="mailto:aaron@manbotservices.com?subject=Low-Stock%20Alerter%20for%20my%20business">Get Low-Stock Alerter</a>
+      <p class="hint"><span id="ctaPrice">$19/mo</span> on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $199/mo. Pair it with the $99 Top Tier Bundle — first 100 customers lock that bundle at $79/mo for life.</p>
+      <a class="bigbtn" id="ctaMailto" href="mailto:aaron@manbotservices.com?subject=Low-Stock%20Alerter%20%E2%80%94%20Up%20to%2050%20items%20(%2419%2Fmo)&amp;body=Hi%20ManBot%2C%0A%0AI%27d%20like%20Low-Stock%20Alerter%20on%20the%20Up%20to%2050%20items%20plan%20at%20%2419%2Fmo.%0A%0ABusiness%3A%20%0AItems%20stocked%3A%20%0A%0AThanks!">Get Low-Stock Alerter</a>
     </div>
   </div>
 </div>
@@ -1380,6 +1414,56 @@ header .nav nav{display:flex;align-items:center}
     sendBtn.disabled=false;replyInput.value='';
     bizDisplay.textContent=bizName();
   });
+
+  // Pricing tiers by stocked items (locked 2026-12-10). Selecting a tier
+  // updates the hero price, the CTA price, the selected-band line, and the
+  // CTA mailto subject/body. Demo shelf has 6 items, so it fits tier 1
+  // (up to 50) and the default selection changes no demo behaviour.
+  var TIERS=[
+    {band:'Up to 50 items',price:'$19/mo'},
+    {band:'51–200 items',price:'$39/mo'},
+    {band:'201–500 items',price:'$79/mo'},
+    {band:'501+ items',price:'$129/mo'}
+  ];
+  var selectedTier=0;
+  var heroPrice=document.getElementById('heroPrice'),
+      ctaPrice=document.getElementById('ctaPrice'),
+      tierSelected=document.getElementById('tierSelected'),
+      tierMsg=document.getElementById('tierMsg'),
+      ctaMailto=document.getElementById('ctaMailto');
+  function applyTier(idx,announce){
+    selectedTier=idx;
+    var t=TIERS[idx];
+    if(heroPrice)heroPrice.textContent=t.price;
+    if(ctaPrice)ctaPrice.textContent=t.price;
+    if(tierSelected)tierSelected.textContent=t.band+' — '+t.price;
+    if(ctaMailto){
+      var subj='Low-Stock Alerter — '+t.band+' ('+t.price+')';
+      var body='Hi ManBot,\n\nI\'d like Low-Stock Alerter on the '+t.band+' plan at '+t.price+'.\n\nBusiness: \nItems stocked: \n\nThanks!';
+      ctaMailto.href='mailto:aaron@manbotservices.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+    }
+    document.querySelectorAll('.tier-card').forEach(function(btn){
+      var on=parseInt(btn.getAttribute('data-tier'),10)===idx;
+      btn.classList.toggle('selected',on);
+      btn.setAttribute('aria-pressed',on?'true':'false');
+      var check=btn.querySelector('.tier-check');
+      if(check)check.textContent=on?'✓ Selected':'';
+    });
+    if(announce){
+      if(tierMsg){
+        tierMsg.textContent='✓ '+t.band+' selected — '+t.price+'. Your price is updated above and below.';
+        tierMsg.classList.add('show');
+      }
+      setStatus('Low-Stock Alerter tier set: '+t.band+' — '+t.price+'.');
+      showToast('✓ '+t.band+' — '+t.price);
+    }
+  }
+  document.querySelectorAll('.tier-card').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      applyTier(parseInt(btn.getAttribute('data-tier'),10),true);
+    });
+  });
+  applyTier(0,false);
 
   renderShelf();
   refreshCounters();
