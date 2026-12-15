@@ -243,7 +243,7 @@ header .brand{font-size:3rem;line-height:1;align-self:center;white-space:nowrap}
 header .nav nav{display:flex;align-items:center}
 @media(max-width:820px){header .brand{font-size:1.9rem}}
 
-/* Low-Stock pricing tiers 2026-12-10: priced by stocked items (up to 50 $19 / 51–200 $39 / 201–500 $79 / 501+ $129) */
+/* Low-Stock pricing tiers 2026-12-10: priced by stocked items (up to 50 $9.50 / 51–200 $19.50 / 201–500 $39.50 / 501+ $64.50) */
 .tier-picker-wrap{padding-top:28px}
 .tier-picker{background:#fff;border:1px solid var(--line);border-top:5px solid var(--red);border-radius:16px;padding:24px;box-shadow:0 6px 20px rgba(10,31,68,.07);text-align:center}
 .tier-picker h2{color:var(--navy);font-size:1.3rem;margin-bottom:6px}
@@ -278,7 +278,7 @@ header .nav nav{display:flex;align-items:center}
     <div class="hero-copy">
     <h1>Low-Stock Alerter</h1>
     <p>Never run out mid-job again. ManBot watches your shelves, warns you before you hit empty, and has the reorder ready to send. Restaurants: connect your POS or Google Sheets and every sale keeps your par counts for you.</p>
-    <span class="price-tag"><span id="heroPrice">$19/mo</span> · BOGO mix-and-match · in All Access $199/mo</span>
+    <span class="price-tag"><span id="heroPrice">$9.50/mo</span> · BOGO mix-and-match · in All Access $99.50/mo</span>
     </div>
     <img class="banner-avatar" src="manbot-avatar.webp" alt="ManBot avatar">
   </div>
@@ -289,12 +289,12 @@ header .nav nav{display:flex;align-items:center}
     <h2>Choose your size — priced by items stocked</h2>
     <p class="hint" style="margin-bottom:0">Pick the band that fits your shelf. The price updates everywhere on this page, and your choice carries into the email when you get started.</p>
     <div class="tier-grid" role="group" aria-label="Low-Stock Alerter pricing tiers">
-      <button type="button" class="tier-card selected" data-tier="0" aria-pressed="true"><span class="tier-band">Up to 50 items</span><span class="tier-price">$19/mo</span><span class="tier-check">✓ Selected</span></button>
-      <button type="button" class="tier-card" data-tier="1" aria-pressed="false"><span class="tier-band">51–200 items</span><span class="tier-price">$39/mo</span><span class="tier-check"></span></button>
-      <button type="button" class="tier-card" data-tier="2" aria-pressed="false"><span class="tier-band">201–500 items</span><span class="tier-price">$79/mo</span><span class="tier-check"></span></button>
-      <button type="button" class="tier-card" data-tier="3" aria-pressed="false"><span class="tier-band">501+ items</span><span class="tier-price">$129/mo</span><span class="tier-check"></span></button>
+      <button type="button" class="tier-card selected" data-tier="0" aria-pressed="true"><span class="tier-band">Up to 50 items</span><span class="tier-price">$9.50/mo</span><span class="tier-check">✓ Selected</span></button>
+      <button type="button" class="tier-card" data-tier="1" aria-pressed="false"><span class="tier-band">51–200 items</span><span class="tier-price">$19.50/mo</span><span class="tier-check"></span></button>
+      <button type="button" class="tier-card" data-tier="2" aria-pressed="false"><span class="tier-band">201–500 items</span><span class="tier-price">$39.50/mo</span><span class="tier-check"></span></button>
+      <button type="button" class="tier-card" data-tier="3" aria-pressed="false"><span class="tier-band">501+ items</span><span class="tier-price">$64.50/mo</span><span class="tier-check"></span></button>
     </div>
-    <p class="tier-selected" id="tierSelected" aria-live="polite">Up to 50 items — $19/mo</p>
+    <p class="tier-selected" id="tierSelected" aria-live="polite">Up to 50 items — $9.50/mo</p>
     <p class="formmsg ok" id="tierMsg" role="status"></p>
   </div>
 </section>
@@ -406,7 +406,7 @@ header .nav nav{display:flex;align-items:center}
 
     <div class="panel" style="text-align:center">
       <h2>Never run out mid-job again?</h2>
-      <p class="hint"><span id="ctaPrice">$19/mo</span> on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $199/mo. Pair it with the $99 Top Tier Bundle — first 100 customers lock that bundle at $79/mo for life.</p>
+      <p class="hint"><span id="ctaPrice">$9.50/mo</span> on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $99.50/mo. Pair it with the $49.50 Top Tier Bundle — first 100 customers lock that bundle at $39.50/mo for life.</p>
       <a class="bigbtn" id="ctaMailto" href="mailto:aaron@manbotservices.com?subject=Low-Stock%20Alerter%20%E2%80%94%20Up%20to%2050%20items%20(%2419%2Fmo)&amp;body=Hi%20ManBot%2C%0A%0AI%27d%20like%20Low-Stock%20Alerter%20on%20the%20Up%20to%2050%20items%20plan%20at%20%2419%2Fmo.%0A%0ABusiness%3A%20%0AItems%20stocked%3A%20%0A%0AThanks!">Get Low-Stock Alerter</a>
     </div>
   </div>
@@ -1420,10 +1420,10 @@ header .nav nav{display:flex;align-items:center}
   // CTA mailto subject/body. Demo shelf has 6 items, so it fits tier 1
   // (up to 50) and the default selection changes no demo behaviour.
   var TIERS=[
-    {band:'Up to 50 items',price:'$19/mo'},
-    {band:'51–200 items',price:'$39/mo'},
-    {band:'201–500 items',price:'$79/mo'},
-    {band:'501+ items',price:'$129/mo'}
+    {band:'Up to 50 items',price:'$9.50/mo'},
+    {band:'51–200 items',price:'$19.50/mo'},
+    {band:'201–500 items',price:'$39.50/mo'},
+    {band:'501+ items',price:'$64.50/mo'}
   ];
   var selectedTier=0;
   var heroPrice=document.getElementById('heroPrice'),
