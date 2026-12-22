@@ -241,6 +241,17 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
   .stockline .sl-pct.good{color:var(--green)}
   .stockline .sl-pct.warn{color:#9a6a00}
   .stockline .sl-pct.bad{color:var(--red)}
+  @media(max-width:560px){
+    .wrap{padding:0 10px}
+    .panel{padding:14px}
+    .stockrow.stockline{gap:5px;padding:8px 6px;overflow:hidden}
+    .stockline .sl-name{font-size:.85rem}
+    .stockline .sl-unit,.stockline .sl-bar,.stockline .sl-left{display:none}
+    .stockline .qtybtn{width:24px;height:24px}
+    .stockline .sl-lab{font-size:.62rem}
+    .stockline .parinput{width:34px}
+    .stockline .sl-pct{min-width:0;font-size:.85rem}
+  }
   .formmsg{display:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:.92rem;margin-top:12px}
   .formmsg.show{display:block}
   .formmsg.err{background:#fbe3e7;border:1px solid #e5a3ae;color:#7a1626}
@@ -1243,7 +1254,7 @@ var POSEngine = (function () {
         '<span class="sl-on"><span class="sl-lab">On hand</span><span class="qtycount"></span>'+(it.unit?'<span class="sl-unit">'+it.unit+'</span>':'')+'</span>'+
         '<button type="button" class="qtybtn" data-act="minus" aria-label="Use one">−</button>'+
         '<span class="sl-bar"><i style="width:'+pct+'%;background:'+barColor+'"></i></span>'+
-        '<span class="sl-pct '+pctCls+'">'+pct+'% left</span>';
+        '<span class="sl-pct '+pctCls+'">'+pct+'%<span class="sl-left"> left</span></span>';
       d.querySelector('.sl-name').textContent=it.name;
       d.querySelector('.qtycount').textContent=it.onHand;
       d.querySelectorAll('.qtybtn').forEach(function(btn){
@@ -1963,7 +1974,7 @@ var POSEngine = (function () {
         '<span class="sl-on"><span class="sl-lab">On hand</span><span class="qtycount">'+on+'</span></span>'+
         '<button type="button" class="qtybtn" data-upg-act="minus" aria-label="Use one '+esc(n)+'">−</button>'+
         '<span class="sl-bar"><i style="width:'+pct+'%;background:'+barColor+'"></i></span>'+
-        '<span class="sl-pct '+pctCls+'">'+pct+'% left</span>';
+        '<span class="sl-pct '+pctCls+'">'+pct+'%<span class="sl-left"> left</span></span>';
       d.querySelector('.sl-name').textContent=n;
       d.querySelectorAll('.qtybtn').forEach(function(btn){
         btn.addEventListener('click',function(){
