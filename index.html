@@ -68,6 +68,14 @@
   .empty{color:var(--muted);text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:12px}
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.3);transition:transform .35s ease;z-index:50;max-width:92vw;text-align:center}
   .toast.show{transform:translateX(-50%) translateY(0)}
+  .wsteps{list-style:none;margin:0;padding:0;counter-reset:wstep}
+  .wsteps li{position:relative;border:1px solid var(--line);border-left:5px solid var(--navy2);border-radius:12px;padding:14px 16px 14px 58px;margin-bottom:12px;background:#fbfdff}
+  .wsteps li:last-child{border-left-color:var(--red);background:#fff8f8}
+  .wsteps .n{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--navy2);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+  .wsteps li:last-child .n{background:var(--red)}
+  .wsteps .t{font-weight:800;color:var(--navy);display:block;margin-bottom:2px}
+  .wsteps .d{color:var(--muted);font-size:.92rem}
+  .wstatus{border:1px dashed var(--red);border-radius:12px;padding:12px 14px;background:#fff8f8;color:var(--ink);font-size:.92rem;margin-top:4px}
   .pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:0 0 56px}
   .pitch .panel{margin-bottom:0;border-top:5px solid var(--navy2)}
   .pitch .panel:nth-child(even){border-top-color:var(--red)}
@@ -230,6 +238,30 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
   .posbtn.active{border-color:var(--red);background:#fdf1f3}
   .posstatus{font-weight:800;color:var(--navy);margin-top:14px}
   .parinput{width:64px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:.92rem;font-family:inherit;font-weight:800;color:var(--navy);text-align:center}
+  /* POS upgrade 2026-12-22: recipes, costing, connect, test mode */
+  .upg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .upg-grid label{margin-top:0}
+  @media(max-width:560px){.upg-grid{grid-template-columns:1fr}}
+  .upg-num{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit;outline:none}
+  .upg-num:focus{border-color:var(--blue)}
+  .upg-out{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:12px 14px;background:#fffdf5;margin-top:12px;font-size:.93rem}
+  .upg-out:empty{display:none}
+  .upg-table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:10px}
+  .upg-table th,.upg-table td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+  .upg-table th{background:#eef3ff;color:var(--navy)}
+  .upg-table input,.upg-table select{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:.9rem;font-family:inherit}
+  .upg-badge{display:inline-block;font-weight:800;font-size:.75rem;padding:3px 10px;border-radius:999px;letter-spacing:.04em}
+  .upg-badge.off{background:#e8edf6;color:var(--muted)}
+  .upg-badge.sandbox{background:#fdf0d5;color:#9a6a00}
+  .upg-badge.live{background:#e3f5ea;color:var(--green)}
+  .upg-badge.over{background:#fbe3e7;color:var(--red)}
+  .upg-badge.good{background:#e3f5ea;color:var(--green)}
+  .upg-log{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfdff;font-size:.9rem;max-height:260px;overflow-y:auto;white-space:pre-wrap}
+  .upg-sub{font-size:1.02rem;color:var(--navy);margin:22px 0 4px;border-top:1px solid var(--line);padding-top:16px}
+  .upg-sub:first-of-type{border-top:none;padding-top:0;margin-top:6px}
+  .upg-mini{width:auto;display:inline-block;padding:9px 14px;font-size:.9rem;margin-top:8px}
+  .upg-rowbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .upg-rowbtns .ghostbtn{width:auto;padding:8px 12px;margin-top:6px}
 
 /* Banner revision 2026-12-10 (correction): tall avatar + big title in the hero banner below the header, not the header */
 .hero .hero-banner{display:flex;gap:32px;align-items:stretch;text-align:left}
@@ -358,6 +390,19 @@ header .nav nav{display:flex;align-items:center}
     </div>
 
     <div class="panel">
+      <h2>🧭 Guided setup — ManBot walks you through it</h2>
+      <p class="hint">New to running a kitchen? No problem. ManBot asks plain questions, one at a time, and does all the math for you:</p>
+      <ol class="wsteps">
+        <li><span class="n">1</span><span class="t">Your shelf &amp; pars</span><span class="d">Tell ManBot what you stock, how fast you go through it, and how long a delivery takes. It sets the par level — the “never drop below this” number — for every item.</span></li>
+        <li><span class="n">2</span><span class="t">Cost it out, per weight</span><span class="d">“What did you pay for the case, and how many pounds are in it?” ManBot works out your cost per ounce, per ingredient, per recipe.</span></li>
+        <li><span class="n">3</span><span class="t">Check the menu price</span><span class="d">ManBot compares each recipe’s cost to its menu price, shows your food-cost % and margin per plate, and flags any dish priced too low.</span></li>
+        <li><span class="n">4</span><span class="t">Build your recipes</span><span class="d">Say what goes in each dish — one burger = one patty, one bun, one slice of cheese — and ManBot counts ingredients down as dishes sell.</span></li>
+        <li><span class="n">5</span><span class="t">Last step — connect your own POS</span><span class="d">This is the step that turns on real-time tracking. Pick <b>Square</b> or <b>Toast</b> in the Connect panel right below and sign in with <b>your own POS login</b> — the same login you use at your register. ManBot never asks for your POS password on this page; you sign in on Square’s or Toast’s own screen, and you can disconnect any time. From that moment, every sale at your register counts your stock down against par, all by itself.<br><br><b>Honest bit:</b> real-time tracking switches on <b>only once your POS is connected</b>. Before that, you’re on manual counts plus Test Mode — you update the shelf by hand and can run practice sales to see exactly how it will work. Nothing is tracking your real sales until you connect.</span></li>
+      </ol>
+      <p class="wstatus" role="status">📍 <b>Where you are now:</b> Manual mode + Test Mode. Real-time tracking is <b>OFF</b> — it switches on the moment your own Square or Toast POS is connected below.</p>
+    </div>
+
+    <div class="panel">
       <h2>🍔 Connect your POS — restaurants</h2>
       <p class="hint">Link the register you already use, or a Google Sheet, and ManBot watches sales to keep your par counts — every burger sold counts the patties, buns, and cheese down, and crossing par drafts the reorder for your approval.</p>
       <div class="posgrid" id="posGrid">
@@ -377,7 +422,125 @@ header .nav nav{display:flex;align-items:center}
       <p class="posstatus" id="posStatus">Not connected — pick your system above to try it.</p>
       <button class="bigbtn" id="posSalesBtn" type="button" style="display:none;margin-top:12px">🍔 Sales come in — simulate a day</button>
       <button class="ghostbtn" id="posDisconnectBtn" type="button" style="display:none">Disconnect &amp; back to the auto shelf</button>
-      <p class="hint" style="margin-top:12px">This demo simulates the connection so you can see the flow. The live version connects to your real POS or Sheet and counts real sales against the par levels you set.</p>
+      <p class="hint" style="margin-top:12px">This demo simulates the connection so you can see the flow — that’s Test Mode. Real-time tracking switches on only once you connect your own Square or Toast POS with your own login; before that, nothing here is watching your real sales, and your counts stay manual.</p>
+    </div>
+
+    <div class="panel" id="upgPanel">
+      <h2>🧾 Recipes, costing &amp; real-time stock</h2>
+      <p class="hint">The full kitchen upgrade: build recipes, cost every plate per weight, check menu prices, and — once you connect your own Square or Toast POS below — every real sale counts stock down by recipe. Until then you are on manual counts + Test Mode. <b>Real-time tracking switches on only once your POS is connected.</b> Everything on this panel saves on this device.</p>
+      <p class="posstatus">POS status: <span class="upg-badge off" id="upgPosBadge">NOT CONNECTED — manual + Test Mode</span></p>
+
+      <h3 class="upg-sub">1) Ingredients — cost per weight, pars</h3>
+      <p class="hint">Answer in plain words: what did you pay for the case, and how much is in it? ManBot works out cost per ounce / per item, and a par from how fast you use it.</p>
+      <div class="upg-grid">
+        <div><label for="ingName">Ingredient</label><input type="text" id="ingName" placeholder="e.g. Ground beef"></div>
+        <div><label for="ingSupplier">Supplier</label><input type="text" id="ingSupplier" placeholder="e.g. West Texas Foodservice"></div>
+        <div><label for="ingCasePrice">Case price ($)</label><input type="text" class="upg-num" id="ingCasePrice" inputmode="decimal" placeholder="e.g. 48"></div>
+        <div><label for="ingCaseQty">Case size (how much in the case)</label><input type="text" class="upg-num" id="ingCaseQty" inputmode="decimal" placeholder="e.g. 10"></div>
+        <div><label for="ingCaseUnit">Case size unit</label><select id="ingCaseUnit"><option>lb</option><option>oz</option><option>kg</option><option>g</option><option>each</option><option>gal</option><option>l</option><option>fl oz</option></select></div>
+        <div><label for="ingStockUnit">Count stock in</label><select id="ingStockUnit"><option>oz</option><option>lb</option><option>each</option><option>fl oz</option><option>g</option></select></div>
+        <div><label for="ingOnHand">On hand now</label><input type="text" class="upg-num" id="ingOnHand" inputmode="decimal" placeholder="e.g. 320"></div>
+        <div><label for="ingDailyUse">Used per day (your best guess is fine)</label><input type="text" class="upg-num" id="ingDailyUse" inputmode="decimal" placeholder="e.g. 40"></div>
+        <div><label for="ingLead">Delivery lead time (days)</label><input type="text" class="upg-num" id="ingLead" inputmode="numeric" placeholder="e.g. 2"></div>
+        <div><label for="ingSafety">Safety days (buffer)</label><input type="text" class="upg-num" id="ingSafety" inputmode="numeric" placeholder="e.g. 1"></div>
+        <div><label for="ingReorderQty">Reorder quantity (in stock units)</label><input type="text" class="upg-num" id="ingReorderQty" inputmode="decimal" placeholder="e.g. 160"></div>
+      </div>
+      <button class="ghostbtn" id="ingAddBtn" type="button">➕ Add ingredient — do the math for me</button>
+      <p class="formmsg" id="ingMsg" role="alert"></p>
+      <div class="upg-out" id="ingOut"></div>
+      <div id="ingTableWrap"></div>
+
+      <h3 class="upg-sub">2) Recipe builder + menu price check</h3>
+      <p class="hint">Say what goes in each dish. ManBot costs the plate, shows food-cost % against your target, your margin per plate, and the price that would hit your target.</p>
+      <div class="upg-grid">
+        <div><label for="recName">Dish (menu item name)</label><input type="text" id="recName" placeholder="e.g. Cheeseburger"></div>
+        <div><label for="recPrice">Menu price ($)</label><input type="text" class="upg-num" id="recPrice" inputmode="decimal" placeholder="e.g. 11.00"></div>
+        <div><label for="recTarget">Target food-cost %</label><input type="text" class="upg-num" id="recTarget" inputmode="decimal" value="30"></div>
+        <div><label for="recWaste">Waste / trim allowance %</label><input type="text" class="upg-num" id="recWaste" inputmode="decimal" value="0"></div>
+      </div>
+      <div id="recLines"></div>
+      <div class="upg-rowbtns">
+        <button class="ghostbtn" id="recAddLineBtn" type="button">➕ Add ingredient line</button>
+        <button class="ghostbtn" id="recAddModBtn" type="button">➕ Add modifier (No Cheese, Extra Patty…)</button>
+      </div>
+      <div id="recMods"></div>
+      <button class="bigbtn" id="recSaveBtn" type="button" style="margin-top:14px">💾 Save recipe &amp; check the price</button>
+      <p class="formmsg" id="recMsg" role="alert"></p>
+      <div class="upg-out" id="recOut"></div>
+      <div id="recList"></div>
+
+      <h3 class="upg-sub">3) Connect Square or Toast — your own login</h3>
+      <p class="hint">You sign in on Square's or Toast's own screen — ManBot never asks for your POS password on this page, and you can disconnect any time. These settings save only on this device; the ManBot backend stores the connection securely when your setup is finished by hand during Beta.</p>
+      <div class="posgrid">
+        <button type="button" class="posbtn" id="upgSqTab">Square</button>
+        <button type="button" class="posbtn" id="upgToastTab">Toast</button>
+      </div>
+      <div id="upgSqPane">
+        <div class="upg-grid">
+          <div><label for="sqEnv">Square environment</label><select id="sqEnv"><option value="sandbox">Sandbox (practice)</option><option value="production">Live</option></select></div>
+          <div><label for="sqClientId">Square application ID (from your Square developer dashboard)</label><input type="text" id="sqClientId" autocomplete="off" placeholder="sq0idp-…"></div>
+          <div><label for="sqLocation">Location ID</label><input type="text" id="sqLocation" autocomplete="off" placeholder="e.g. L123…"></div>
+        </div>
+        <button class="bigbtn" id="sqConnectBtn" type="button" style="margin-top:10px">Sign in with Square (opens Square's own screen)</button>
+        <p class="hint" style="margin-top:8px">Square connects by OAuth: Square's screen asks you to approve read access to orders + inventory. No password is typed here, ever.</p>
+      </div>
+      <div id="upgToastPane" style="display:none">
+        <div class="upg-grid">
+          <div><label for="toastEnv">Toast environment</label><select id="toastEnv"><option value="sandbox">Sandbox (practice)</option><option value="production">Live</option></select></div>
+          <div><label for="toastClientId">Toast API client ID</label><input type="text" id="toastClientId" autocomplete="off"></div>
+          <div><label for="toastClientSecret">Toast API client secret</label><input type="password" id="toastClientSecret" autocomplete="off"></div>
+          <div><label for="toastGuid">Restaurant GUID</label><input type="text" id="toastGuid" autocomplete="off"></div>
+        </div>
+        <button class="bigbtn" id="toastConnectBtn" type="button" style="margin-top:10px">Save Toast connection</button>
+        <p class="hint" style="margin-top:8px">Toast API access comes from your Toast plan (Restaurant Management Essentials or higher) — Toast issues these credentials to the restaurant, per location.</p>
+      </div>
+      <label class="check"><input type="checkbox" id="upgPollToggle" checked> Polling safety net — check the POS every 15 minutes for any sale a live update missed</label>
+      <div class="upg-grid" style="margin-top:10px">
+        <div><label for="upgBackendUrl">ManBot backend URL (set at founding setup)</label><input type="text" id="upgBackendUrl" placeholder="https://…workers.dev"></div>
+        <div><label for="upgMerchantId">Merchant ID</label><input type="text" id="upgMerchantId" placeholder="e.g. sunset-burger"></div>
+      </div>
+      <button class="ghostbtn" id="upgDisconnectBtn" type="button">Disconnect POS</button>
+      <p class="formmsg" id="upgPosMsg" role="alert"></p>
+
+      <h3 class="upg-sub">4) Menu import — match POS items to recipes</h3>
+      <p class="hint">Paste your POS menu item names (one per line), or load the sample menu, then match each one to a recipe. Unmatched items are flagged for you — never guessed.</p>
+      <textarea id="menuImportText" rows="4" placeholder="Cheeseburger&#10;Chicken Sandwich&#10;Kids Meal"></textarea>
+      <div class="upg-rowbtns">
+        <button class="ghostbtn" id="menuImportBtn" type="button">📥 Import these names</button>
+        <button class="ghostbtn" id="menuSampleBtn" type="button">Load sample menu</button>
+      </div>
+      <div id="menuMapWrap"></div>
+
+      <h3 class="upg-sub">5) Stock actions — corrections, receiving, waste</h3>
+      <p class="hint">Counted the shelf by hand? Set the true count. Delivery landed? Add it. Spoilage? Log the waste. Every change is written in the log below.</p>
+      <div class="upg-grid">
+        <div><label for="actIng">Ingredient</label><select id="actIng"></select></div>
+        <div><label for="actQty">Quantity</label><input type="text" class="upg-num" id="actQty" inputmode="decimal" placeholder="e.g. 40"></div>
+        <div><label for="actMode">Action</label><select id="actMode"><option value="set">Set count (manual correction)</option><option value="add">Receiving — add delivery</option><option value="waste">Waste / spoilage — subtract</option></select></div>
+        <div><label for="actReason">Reason / note</label><input type="text" id="actReason" placeholder="e.g. Friday count, dropped tray"></div>
+      </div>
+      <button class="ghostbtn" id="actBtn" type="button">Apply stock action</button>
+      <p class="formmsg" id="actMsg" role="alert"></p>
+      <div id="stockTableWrap"></div>
+
+      <h3 class="upg-sub">6) Test Mode — practice sales, real math</h3>
+      <p class="hint">These are sample Square and Toast orders run through the <b>same depletion engine</b> the live backend uses — recipes, modifiers and voids included. Run the Square order, then the Toast rush, and watch beef cross par and draft its reorder. Run one twice: duplicates are blocked, exactly like the real thing.</p>
+      <div class="upg-rowbtns">
+        <button class="ghostbtn" id="testSqBtn" type="button">▶ Run Square test order</button>
+        <button class="ghostbtn" id="testToastBtn" type="button">▶ Run Toast test order (dinner rush)</button>
+        <button class="ghostbtn" id="testResetBtn" type="button">↺ Reset Test Mode stock</button>
+      </div>
+      <p class="formmsg" id="testMsg" role="alert"></p>
+
+      <h3 class="upg-sub">7) Nightly reconciliation</h3>
+      <p class="hint">At close, type what you actually counted. ManBot compares it with what the system expects and shows the variance — shrinkage and missed scans stop hiding.</p>
+      <div id="reconWrap"></div>
+      <button class="ghostbtn" id="reconBtn" type="button">Compare counts</button>
+      <div class="upg-out" id="reconOut"></div>
+
+      <h3 class="upg-sub">Reorder drafts &amp; activity log</h3>
+      <div id="draftList"><div class="empty">No reorder drafts yet — crossing par creates one here for your approval.</div></div>
+      <div class="upg-log" id="upgLog" style="margin-top:12px">Activity log is empty.</div>
     </div>
 
     <div class="panel">
@@ -416,7 +579,7 @@ header .nav nav{display:flex;align-items:center}
   <div class="panel"><h2>⚠️ Warned before empty</h2><p class="hint">ManBot watches every count against its reorder point and warns you while there’s still time — not when the shelf is bare and the customer is waiting.</p></div>
   <div class="panel"><h2>📦 Reorder ready to send</h2><p class="hint">The supplier message is already written in your words. You glance, you approve, the delivery is on its way.</p></div>
   <div class="panel"><h2>🧰 Jobs never stall</h2><p class="hint">No mid-job parts runs, no delayed customers, no rush-order fees — the shelf is restocked before the job needs it.</p></div>
-  <div class="panel"><h2>🍔 POS-connected par counts</h2><p class="hint">Square, Toast, Clover, Lightspeed, or a Google Sheet — sales come in, stock counts itself down, and crossing par drafts the reorder. No clipboard counts at close.</p></div>
+  <div class="panel"><h2>🍔 POS-connected par counts</h2><p class="hint">Connect your own Square or Toast POS and every sale counts stock down against par, crossing par drafts the reorder — no clipboard counts at close. Until your POS is connected, you’re on manual counts plus Test Mode: real-time tracking only switches on once you connect.</p></div>
 </div>
 
 <section class="trustbar" aria-label="ManBot values">
@@ -434,6 +597,249 @@ header .nav nav{display:flex;align-items:center}
 </footer>
 
 <div class="toast" id="toast"></div>
+<script>
+/* === POS ENGINE START (shared with backend/engine.js — do not edit here; edit backend/engine-core.js) === */
+/* ManBot Low-Stock Alerter — POS depletion engine (SHARED SOURCE OF TRUTH).
+   This exact core is embedded in index.html (Test Mode + in-app math),
+   wrapped by backend/engine.js (Node/CommonJS) and backend/engine.mjs
+   (ES module for the Cloudflare Worker). Regenerate wrappers with
+   backend/build-engine.js — never edit the wrappers by hand. */
+var POSEngine = (function () {
+  'use strict';
+
+  /* ---------- unit conversion ---------- */
+  // Base units: weight = gram, volume = millilitre, count = each.
+  var DIMENSIONS = {
+    weight: { g: 1, kg: 1000, oz: 28.349523125, lb: 453.59237 },
+    volume: { ml: 1, l: 1000, 'fl oz': 29.5735295625, cup: 236.5882365, gal: 3785.411784, gallon: 3785.411784 },
+    count: { each: 1, ea: 1, count: 1, unit: 1, slice: 1, pc: 1, piece: 1 }
+  };
+  var UNIT_DIM = {};
+  Object.keys(DIMENSIONS).forEach(function (d) {
+    Object.keys(DIMENSIONS[d]).forEach(function (u) { UNIT_DIM[u] = d; });
+  });
+  function round(n, places) {
+    var f = Math.pow(10, places == null ? 4 : places);
+    return Math.round(n * f) / f;
+  }
+  function convert(qty, fromUnit, toUnit) {
+    var f = String(fromUnit || 'each').toLowerCase(), t = String(toUnit || 'each').toLowerCase();
+    if (f === t) return qty;
+    var df = UNIT_DIM[f], dt = UNIT_DIM[t];
+    if (!df || !dt) throw new Error('Unknown unit: ' + (UNIT_DIM[f] ? toUnit : fromUnit));
+    if (df !== dt) throw new Error('Cannot convert ' + fromUnit + ' (' + df + ') to ' + toUnit + ' (' + dt + ')');
+    return qty * DIMENSIONS[df][f] / DIMENSIONS[df][t];
+  }
+
+  /* ---------- costing ---------- */
+  // Cost of ONE stockUnit of an ingredient bought as a case:
+  //   casePrice dollars buys caseQty caseUnits -> cost per stockUnit.
+  function costPerStockUnit(ingredient) {
+    var inStockUnits = convert(ingredient.caseQty, ingredient.caseUnit, ingredient.stockUnit);
+    if (!(inStockUnits > 0)) throw new Error('Bad case size for ' + ingredient.name);
+    return ingredient.casePrice / inStockUnits;
+  }
+  // Cost of qty (in any unit) of one ingredient.
+  function ingredientCost(ingredient, qty, unit) {
+    return convert(qty, unit, ingredient.stockUnit) * costPerStockUnit(ingredient);
+  }
+  // Full recipe (plate) cost. ingredients: {name: ingredient}. recipe.lines:
+  // [{ingredient, qty, unit}]. wastePct adds a spoilage/trim allowance.
+  function recipeCost(recipe, ingredients, wastePct) {
+    var total = 0, lines = [];
+    (recipe.lines || []).forEach(function (ln) {
+      var ing = ingredients[ln.ingredient];
+      if (!ing) throw new Error('Recipe "' + recipe.name + '" uses unknown ingredient "' + ln.ingredient + '"');
+      var c = ingredientCost(ing, ln.qty, ln.unit);
+      total += c;
+      lines.push({ ingredient: ln.ingredient, qty: ln.qty, unit: ln.unit, cost: round(c) });
+    });
+    var waste = total * ((wastePct || 0) / 100);
+    return { total: round(total + waste), subtotal: round(total), waste: round(waste), lines: lines };
+  }
+  // Menu price assessment against a target food-cost %.
+  function assessPrice(cost, menuPrice, targetPct) {
+    if (!(menuPrice > 0)) throw new Error('Menu price must be above 0');
+    if (!(targetPct > 0 && targetPct < 100)) throw new Error('Target food-cost % must be between 1 and 99');
+    var pct = cost / menuPrice * 100;
+    var suggested = cost / (targetPct / 100);
+    // Price band that lands food cost between target-3 and target+3 points.
+    var low = cost / ((targetPct + 3) / 100), high = cost / (Math.max(targetPct - 3, 1) / 100);
+    return {
+      foodCostPct: round(pct, 2),
+      marginPerPlate: round(menuPrice - cost, 2),
+      overTarget: pct > targetPct,
+      suggestedPrice: round(suggested, 2),
+      rangeLow: round(low, 2),
+      rangeHigh: round(high, 2)
+    };
+  }
+  // Guided par: par = daily use x (lead time days + safety days), rounded up.
+  function computePar(dailyUse, leadDays, safetyDays) {
+    return Math.ceil(dailyUse * (leadDays + safetyDays));
+  }
+
+  /* ---------- recipe explosion ---------- */
+  // recipes: {menuItemName: {lines:[{ingredient,qty,unit}],
+  //   modifiers:{ modName: {add:[lines], remove:[ingredientName],
+  //                          adjust:[{ingredient,qtyDelta,unit}] } }}}
+  // order: canonical {provider, orderId, lines:[{menuItem, qty,
+  //   modifiers:[names], status:'sale'|'void'|'refund'}]}
+  // Returns usage in each ingredient's stockUnit. Void/refund lines reverse.
+  function explodeOrder(order, recipes, ingredients) {
+    var usage = {}, unmatched = [];
+    (order.lines || []).forEach(function (line) {
+      var recipe = recipes[line.menuItem];
+      if (!recipe) { if (unmatched.indexOf(line.menuItem) < 0) unmatched.push(line.menuItem); return; }
+      var sign = (line.status === 'void' || line.status === 'refund') ? -1 : 1;
+      var mult = sign * (line.qty || 0);
+      if (!mult) return;
+      var lines = (recipe.lines || []).slice();
+      var removed = {};
+      (line.modifiers || []).forEach(function (modName) {
+        var mod = recipe.modifiers && recipe.modifiers[modName];
+        if (!mod) return;
+        (mod.remove || []).forEach(function (ingName) { removed[ingName] = true; });
+        (mod.add || []).forEach(function (ln) { lines.push(ln); });
+        (mod.adjust || []).forEach(function (adj) {
+          lines.push({ ingredient: adj.ingredient, qty: adj.qtyDelta, unit: adj.unit });
+        });
+      });
+      lines.forEach(function (ln) {
+        if (removed[ln.ingredient]) return;
+        var ing = ingredients[ln.ingredient];
+        if (!ing) throw new Error('Recipe "' + line.menuItem + '" uses unknown ingredient "' + ln.ingredient + '"');
+        var q = convert(ln.qty, ln.unit, ing.stockUnit) * mult;
+        usage[ln.ingredient] = round((usage[ln.ingredient] || 0) + q);
+      });
+    });
+    return { usage: usage, unmatched: unmatched };
+  }
+
+  /* ---------- applying usage to stock ---------- */
+  // stock: {ingredientName: onHand}. ingredients carry par/reorderQty/supplier.
+  // An alert + reorder draft is produced only when a count CROSSES par
+  // (above -> at/below) so repeat sales below par don't spam drafts.
+  function applyUsage(stock, usage, ingredients) {
+    var next = {}, alerts = [], drafts = [];
+    Object.keys(stock).forEach(function (k) { next[k] = stock[k]; });
+    Object.keys(usage).forEach(function (name) {
+      var before = next[name] || 0, after = round(before - usage[name]);
+      next[name] = after;
+      var ing = ingredients[name] || {};
+      var par = ing.par != null ? ing.par : ing.reorder;
+      if (par != null && before > par && after <= par) {
+        var draft = {
+          ingredient: name, onHand: after, par: par,
+          qty: ing.reorderQty || Math.max(par * 2, 1),
+          supplier: ing.supplier || ''
+        };
+        alerts.push(draft); drafts.push(draft);
+      }
+    });
+    return { stock: next, alerts: alerts, drafts: drafts };
+  }
+
+  // Idempotent event processing. state: {stock:{}, seen:[eventKeys]}.
+  // Returns {duplicate:true} without touching stock when the event key
+  // (provider|orderId|eventId) was already processed.
+  function processOrderEvent(state, order, recipes, ingredients) {
+    var key = order.provider + '|' + order.orderId + '|' + (order.eventId || '');
+    if ((state.seen || []).indexOf(key) >= 0) return { duplicate: true, eventKey: key };
+    var ex = explodeOrder(order, recipes, ingredients);
+    var applied = applyUsage(state.stock || {}, ex.usage, ingredients);
+    state.stock = applied.stock;
+    state.seen = (state.seen || []).concat([key]);
+    return {
+      duplicate: false, eventKey: key, usage: ex.usage, unmatched: ex.unmatched,
+      stock: applied.stock, alerts: applied.alerts, drafts: applied.drafts
+    };
+  }
+
+  /* ---------- POS payload normalisers ---------- */
+  // Square: accepts a Square Order object (as returned by the Orders API —
+  // the payment.updated webhook carries only an order_id, so the backend
+  // fetches the order, then normalises it here).
+  function normalizeSquareOrder(order, eventId) {
+    var lines = (order.line_items || []).map(function (li) {
+      var status = 'sale';
+      return {
+        menuItem: li.name, qty: parseInt(li.quantity, 10) || 0,
+        modifiers: (li.modifiers || []).map(function (m) { return m.name; }),
+        status: status
+      };
+    });
+    // Returned items on the order reverse their usage.
+    (order.returns || []).forEach(function (ret) {
+      (ret.return_line_items || []).forEach(function (li) {
+        lines.push({
+          menuItem: li.name, qty: parseInt(li.quantity, 10) || 0,
+          modifiers: (li.modifiers || []).map(function (m) { return m.name; }),
+          status: 'refund'
+        });
+      });
+    });
+    if (order.state === 'CANCELED') lines.forEach(function (l) { l.status = 'void'; });
+    return { provider: 'square', orderId: order.id, eventId: eventId || order.updated_at || '', lines: lines };
+  }
+  // Toast: accepts a Toast order object (orders webhook / ordersBulk).
+  // Selections carry displayName + quantity; a selection with voidInfo
+  // (or deleted=true) is a void and reverses.
+  function normalizeToastOrder(order, eventId) {
+    var lines = [];
+    (order.checks || []).forEach(function (check) {
+      (check.selections || []).forEach(function (sel) {
+        lines.push({
+          menuItem: sel.displayName, qty: sel.quantity || 0,
+          modifiers: (sel.modifiers || []).map(function (m) { return m.displayName; }),
+          status: (sel.voidInfo || sel.deleted) ? 'void' : 'sale'
+        });
+      });
+    });
+    if (order.voidInfo || order.deleted) lines.forEach(function (l) { l.status = 'void'; });
+    return { provider: 'toast', orderId: order.guid, eventId: eventId || order.lastUpdated || order.createdDate || '', lines: lines };
+  }
+
+  /* ---------- sample payloads (Test Mode + tests) ---------- */
+  var SQUARE_SAMPLE_ORDER = {
+    id: 'sq-order-1001', state: 'COMPLETED', updated_at: '2026-12-22T17:05:00Z',
+    line_items: [
+      { name: 'Cheeseburger', quantity: '2', modifiers: [] },
+      { name: 'Cheeseburger', quantity: '1', modifiers: [{ name: 'No Cheese' }] },
+      { name: 'Chicken Sandwich', quantity: '1', modifiers: [] }
+    ]
+  };
+  var SQUARE_SAMPLE_PAYMENT_WEBHOOK = {
+    type: 'payment.updated', event_id: 'sq-evt-9001',
+    data: { object: { payment: { id: 'sq-pay-5001', order_id: 'sq-order-1001', status: 'COMPLETED' } } }
+  };
+  var TOAST_SAMPLE_ORDER = {
+    guid: 'toast-order-2001', lastUpdated: '2026-12-22T18:12:00Z',
+    checks: [{
+      guid: 'toast-check-1',
+      selections: [
+        { displayName: 'Cheeseburger', quantity: 45, modifiers: [] },
+        { displayName: 'Chicken Sandwich', quantity: 2, modifiers: [] },
+        { displayName: 'Cheeseburger', quantity: 1, modifiers: [], voidInfo: { voidDate: '2026-12-22T18:13:00Z', reason: 'wrong order' } }
+      ]
+    }]
+  };
+
+  return {
+    convert: convert, round: round,
+    costPerStockUnit: costPerStockUnit, ingredientCost: ingredientCost,
+    recipeCost: recipeCost, assessPrice: assessPrice, computePar: computePar,
+    explodeOrder: explodeOrder, applyUsage: applyUsage,
+    processOrderEvent: processOrderEvent,
+    normalizeSquareOrder: normalizeSquareOrder, normalizeToastOrder: normalizeToastOrder,
+    SQUARE_SAMPLE_ORDER: SQUARE_SAMPLE_ORDER,
+    SQUARE_SAMPLE_PAYMENT_WEBHOOK: SQUARE_SAMPLE_PAYMENT_WEBHOOK,
+    TOAST_SAMPLE_ORDER: TOAST_SAMPLE_ORDER
+  };
+})();
+
+/* === POS ENGINE END === */
+</script>
 
 <script>
 (function(){
@@ -1469,6 +1875,295 @@ header .nav nav{display:flex;align-items:center}
   refreshCounters();
 })();
 
+</script>
+<script>
+/* POS upgrade 2026-12-22 — recipes, costing, Square/Toast connect, Test Mode.
+   All depletion + costing math runs through POSEngine above — the SAME
+   engine code the backend Worker uses (backend/engine-core.js). */
+(function(){
+  if(typeof POSEngine==='undefined')return;
+  var $=function(id){return document.getElementById(id);};
+  var UKEY='lsaUpgradeV1';
+  function defaults(){
+    return {
+      ingredients:{
+        'Ground beef':{name:'Ground beef',stockUnit:'oz',casePrice:48,caseQty:10,caseUnit:'lb',par:160,reorderQty:160,supplier:'West Texas Foodservice'},
+        'Buns':{name:'Buns',stockUnit:'each',casePrice:12,caseQty:24,caseUnit:'each',par:36,reorderQty:96,supplier:'West Texas Foodservice'},
+        'Cheese slices':{name:'Cheese slices',stockUnit:'each',casePrice:9.60,caseQty:120,caseUnit:'each',par:48,reorderQty:144,supplier:'West Texas Foodservice'},
+        'Chicken breasts':{name:'Chicken breasts',stockUnit:'each',casePrice:36,caseQty:24,caseUnit:'each',par:16,reorderQty:48,supplier:'West Texas Foodservice'},
+        'Burger sauce':{name:'Burger sauce',stockUnit:'fl oz',casePrice:8,caseQty:1,caseUnit:'gal',par:16,reorderQty:128,supplier:'Permian Beverage'}
+      },
+      stock:{'Ground beef':320,'Buns':96,'Cheese slices':140,'Chicken breasts':48,'Burger sauce':64},
+      recipes:{
+        'Cheeseburger':{name:'Cheeseburger',menuPrice:11.00,lines:[
+          {ingredient:'Ground beef',qty:4,unit:'oz'},{ingredient:'Buns',qty:1,unit:'each'},
+          {ingredient:'Cheese slices',qty:1,unit:'each'},{ingredient:'Burger sauce',qty:0.5,unit:'fl oz'}],
+          modifiers:{'No Cheese':{remove:['Cheese slices']},'Extra Cheese':{add:[{ingredient:'Cheese slices',qty:1,unit:'each'}]},'Double Patty':{add:[{ingredient:'Ground beef',qty:4,unit:'oz'}]}}},
+        'Chicken Sandwich':{name:'Chicken Sandwich',menuPrice:9.50,lines:[
+          {ingredient:'Chicken breasts',qty:1,unit:'each'},{ingredient:'Buns',qty:1,unit:'each'},
+          {ingredient:'Burger sauce',qty:0.5,unit:'fl oz'}],modifiers:{}}
+      },
+      seen:[],drafts:[],log:[],menuList:[],menuMap:{},
+      pos:{provider:null,env:'sandbox',status:'not-connected'},
+      polling:true,backendUrl:'',merchantId:''
+    };
+  }
+  var U;
+  try{U=JSON.parse(localStorage.getItem(UKEY))||defaults();}catch(e){U=defaults();}
+  if(!U.ingredients)U=defaults();
+  function save(){try{localStorage.setItem(UKEY,JSON.stringify(U));}catch(e){}}
+  function money(n){return '$'+Number(n).toFixed(2);}
+  function num(id){var v=parseFloat(String($(id).value).replace(/,/g,''));return isNaN(v)?null:v;}
+  function showMsg(id,text,ok){var el=$(id);el.textContent=text;el.className='formmsg show '+(ok?'ok':'err');}
+  function log(text){U.log.unshift(new Date().toLocaleString()+' — '+text);if(U.log.length>80)U.log.length=80;renderLog();save();}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+  /* ---------- renderers ---------- */
+  function renderLog(){$('upgLog').textContent=U.log.length?U.log.join('\n'):'Activity log is empty.';}
+  function renderDrafts(){
+    var w=$('draftList');
+    if(!U.drafts.length){w.innerHTML='<div class="empty">No reorder drafts yet — crossing par creates one here for your approval.</div>';return;}
+    w.innerHTML=U.drafts.map(function(d){
+      return '<div class="leadrow"><div><div class="who">📦 Reorder draft — '+esc(d.ingredient)+'</div><div class="what">'+d.qty+' × '+esc(d.ingredient)+' from '+esc(d.supplier||'supplier')+' · on hand '+d.onHand+' (par '+d.par+')'+(d.via?' · via '+esc(d.via):'')+'</div></div><span class="tag amber">DRAFT — your approval</span></div>';
+    }).join('');
+  }
+  function ingOptions(sel){
+    return Object.keys(U.ingredients).map(function(n){return '<option'+(n===sel?' selected':'')+'>'+esc(n)+'</option>';}).join('');
+  }
+  function renderIngredients(){
+    var rows=Object.keys(U.ingredients).map(function(n){
+      var ing=U.ingredients[n],per=POSEngine.costPerStockUnit(ing);
+      return '<tr><td><b>'+esc(n)+'</b></td><td>'+money(ing.casePrice)+' / '+ing.caseQty+' '+ing.caseUnit+'</td><td>'+money(per)+' per '+ing.stockUnit+'</td><td>'+ing.par+' '+ing.stockUnit+'</td><td>'+esc(ing.supplier)+'</td></tr>';
+    }).join('');
+    $('ingTableWrap').innerHTML='<table class="upg-table"><tr><th>Ingredient</th><th>Case</th><th>Cost</th><th>Par</th><th>Supplier</th></tr>'+rows+'</table>';
+    $('actIng').innerHTML=ingOptions();
+    document.querySelectorAll('.rec-ing').forEach(function(s){var v=s.value;s.innerHTML=ingOptions(v);});
+    renderStockTable();renderRecon();
+  }
+  function renderStockTable(){
+    var rows=Object.keys(U.ingredients).map(function(n){
+      var ing=U.ingredients[n],on=U.stock[n]==null?0:U.stock[n];
+      var badge=on<=ing.par?'<span class="upg-badge over">AT / BELOW PAR</span>':'<span class="upg-badge good">OK</span>';
+      return '<tr><td><b>'+esc(n)+'</b></td><td>'+on+' '+ing.stockUnit+'</td><td>'+ing.par+'</td><td>'+badge+'</td></tr>';
+    }).join('');
+    $('stockTableWrap').innerHTML='<table class="upg-table"><tr><th>Ingredient</th><th>On hand (system)</th><th>Par</th><th>Status</th></tr>'+rows+'</table>';
+  }
+  function renderRecipes(){
+    var names=Object.keys(U.recipes);
+    if(!names.length){$('recList').innerHTML='';return;}
+    $('recList').innerHTML=names.map(function(n){
+      var r=U.recipes[n],c,a='';
+      try{c=POSEngine.recipeCost(r,U.ingredients,0);a=POSEngine.assessPrice(c.total,r.menuPrice,30);}catch(e){}
+      var mods=Object.keys(r.modifiers||{}).join(', ')||'none';
+      return '<div class="leadrow"><div><div class="who">'+esc(n)+' — '+money(r.menuPrice)+'</div><div class="what">'+r.lines.map(function(l){return l.qty+' '+l.unit+' '+esc(l.ingredient);}).join(' · ')+'<br>Modifiers: '+esc(mods)+(c?'<br>Plate cost '+money(c.total)+' · food-cost '+a.foodCostPct+'% at a 30% target · margin '+money(a.marginPerPlate):'')+'</div></div>'+(a?(a.overTarget?'<span class="upg-badge over">OVER TARGET</span>':'<span class="upg-badge good">ON TARGET</span>'):'')+'</div>';
+    }).join('');
+  }
+  function renderMenuMap(){
+    var w=$('menuMapWrap');
+    if(!U.menuList.length){w.innerHTML='';return;}
+    var recOpts=function(sel){return '<option value="">— unmatched (flag for me) —</option>'+Object.keys(U.recipes).map(function(n){return '<option'+(n===sel?' selected':'')+'>'+esc(n)+'</option>';}).join('');};
+    w.innerHTML='<table class="upg-table"><tr><th>POS menu item</th><th>Counts down this recipe</th></tr>'+U.menuList.map(function(n,i){
+      return '<tr><td><b>'+esc(n)+'</b></td><td><select data-menui="'+i+'">'+recOpts(U.menuMap[n]||n)+'</select></td></tr>';
+    }).join('')+'</table>';
+    w.querySelectorAll('select').forEach(function(s){
+      s.addEventListener('change',function(){
+        var name=U.menuList[parseInt(s.getAttribute('data-menui'),10)];
+        if(s.value)U.menuMap[name]=s.value;else delete U.menuMap[name];
+        save();log('Menu map: "'+name+'" → '+(s.value||'unmatched (flagged)'));
+      });
+    });
+  }
+  function renderRecon(){
+    var rows=Object.keys(U.ingredients).map(function(n){
+      return '<tr><td><b>'+esc(n)+'</b></td><td>'+(U.stock[n]==null?0:U.stock[n])+' '+U.ingredients[n].stockUnit+'</td><td><input type="text" inputmode="decimal" data-recon="'+esc(n)+'" placeholder="your count"></td></tr>';
+    }).join('');
+    $('reconWrap').innerHTML='<table class="upg-table"><tr><th>Ingredient</th><th>System expects</th><th>You counted</th></tr>'+rows+'</table>';
+  }
+  function renderPosBadge(){
+    var b=$('upgPosBadge'),p=U.pos;
+    if(p.status==='live'){b.className='upg-badge live';b.textContent='● LIVE — '+p.provider+' connected, real-time tracking ON';}
+    else if(p.status==='sandbox'){b.className='upg-badge sandbox';b.textContent='SANDBOX — '+p.provider+' practice connection, no real sales tracked';}
+    else{b.className='upg-badge off';b.textContent='NOT CONNECTED — manual + Test Mode';}
+  }
+
+  /* ---------- 1) ingredients ---------- */
+  $('ingAddBtn').addEventListener('click',function(){
+    var name=$('ingName').value.trim(),supplier=$('ingSupplier').value.trim();
+    var cp=num('ingCasePrice'),cq=num('ingCaseQty'),on=num('ingOnHand'),du=num('ingDailyUse'),lead=num('ingLead'),saf=num('ingSafety'),rq=num('ingReorderQty');
+    if(!name)return showMsg('ingMsg','⚠ Name the ingredient first — what are we costing?',false);
+    if(cp===null||cp<=0)return showMsg('ingMsg','⚠ What did you pay for the case? Use a number like 48.',false);
+    if(cq===null||cq<=0)return showMsg('ingMsg','⚠ How much is in the case? Use a number like 10.',false);
+    if(on===null||on<0)return showMsg('ingMsg','⚠ How many are on hand right now? Use a number, 0 is fine.',false);
+    if(du===null||du<=0)return showMsg('ingMsg','⚠ About how much do you use per day? Your best guess is fine.',false);
+    if(lead===null||lead<0||saf===null||saf<0)return showMsg('ingMsg','⚠ Lead time and safety days — whole numbers, 0 is fine.',false);
+    if(rq===null||rq<=0)return showMsg('ingMsg','⚠ Reorder quantity — how much do you order at once, in stock units?',false);
+    if(!supplier)return showMsg('ingMsg','⚠ Who supplies '+name+'? ManBot needs a name for reorder drafts.',false);
+    var ing={name:name,stockUnit:$('ingStockUnit').value,casePrice:cp,caseQty:cq,caseUnit:$('ingCaseUnit').value,
+      par:POSEngine.computePar(du,lead,saf),reorderQty:rq,supplier:supplier};
+    var existed=!!U.ingredients[name];
+    U.ingredients[name]=ing;U.stock[name]=on;save();
+    var per=POSEngine.costPerStockUnit(ing);
+    $('ingOut').innerHTML='✅ <b>'+esc(name)+'</b> '+(existed?'updated':'added')+': '+money(cp)+' ÷ '+cq+' '+ing.caseUnit+' = <b>'+money(per)+' per '+ing.stockUnit+'</b>. Par set to <b>'+ing.par+' '+ing.stockUnit+'</b> ('+du+'/day × ('+lead+' lead + '+saf+' safety) days). On hand: '+on+'.';
+    showMsg('ingMsg','✅ '+name+' saved — cost '+money(per)+' per '+ing.stockUnit+', par '+ing.par+'.',true);
+    log('Ingredient '+(existed?'updated':'added')+': '+name+' — '+money(per)+'/'+ing.stockUnit+', par '+ing.par+', on hand '+on);
+    renderIngredients();
+  });
+
+  /* ---------- 2) recipe builder ---------- */
+  function lineRow(){
+    var d=document.createElement('div');d.className='upg-grid';d.style.marginTop='10px';
+    d.innerHTML='<div><label>Ingredient</label><select class="rec-ing">'+ingOptions()+'</select></div>'+
+      '<div><label>Qty</label><input type="text" class="upg-num rec-qty" inputmode="decimal" placeholder="e.g. 4"></div>'+
+      '<div><label>Unit</label><select class="rec-unit"><option>oz</option><option>each</option><option>fl oz</option><option>lb</option><option>g</option></select></div>'+
+      '<div><label>&nbsp;</label><button type="button" class="ghostbtn rec-del">✕ Remove line</button></div>';
+    d.querySelector('.rec-del').addEventListener('click',function(){d.remove();});
+    return d;
+  }
+  function modRow(){
+    var d=document.createElement('div');d.className='upg-grid';d.style.marginTop='10px';
+    d.innerHTML='<div><label>Modifier name (as it appears on the POS)</label><input type="text" class="mod-name" placeholder="e.g. No Cheese"></div>'+
+      '<div><label>It…</label><select class="mod-kind"><option value="remove">removes an ingredient</option><option value="add">adds an ingredient</option><option value="adjust">adjusts an ingredient (+/− qty)</option></select></div>'+
+      '<div><label>Ingredient</label><select class="rec-ing mod-ing">'+ingOptions()+'</select></div>'+
+      '<div><label>Qty (add / adjust only)</label><input type="text" class="upg-num mod-qty" inputmode="decimal" placeholder="e.g. 1 or -1"></div>'+
+      '<div><label>Unit</label><select class="mod-unit"><option>each</option><option>oz</option><option>fl oz</option><option>lb</option><option>g</option></select></div>'+
+      '<div><label>&nbsp;</label><button type="button" class="ghostbtn mod-del">✕ Remove modifier</button></div>';
+    d.querySelector('.mod-del').addEventListener('click',function(){d.remove();});
+    return d;
+  }
+  $('recAddLineBtn').addEventListener('click',function(){$('recLines').appendChild(lineRow());});
+  $('recAddModBtn').addEventListener('click',function(){$('recMods').appendChild(modRow());});
+  $('recLines').appendChild(lineRow());
+  $('recSaveBtn').addEventListener('click',function(){
+    var name=$('recName').value.trim(),price=num('recPrice'),target=num('recTarget'),waste=num('recWaste')||0;
+    if(!name)return showMsg('recMsg','⚠ Name the dish first — use the exact name on your menu.',false);
+    if(price===null||price<=0)return showMsg('recMsg','⚠ Menu price for '+name+' — what does the customer pay?',false);
+    if(target===null||target<=0||target>=100)return showMsg('recMsg','⚠ Target food-cost % — most kitchens aim 28–35%.',false);
+    var lines=[];
+    var bad=false;
+    $('recLines').querySelectorAll('.upg-grid').forEach(function(row){
+      var q=parseFloat(row.querySelector('.rec-qty').value);
+      if(isNaN(q)||q<=0)bad=true;
+      lines.push({ingredient:row.querySelector('.rec-ing').value,qty:q,unit:row.querySelector('.rec-unit').value});
+    });
+    if(!lines.length||bad)return showMsg('recMsg','⚠ Every recipe line needs an ingredient and a quantity above 0.',false);
+    var mods={};
+    $('recMods').querySelectorAll('.upg-grid').forEach(function(row){
+      var mn=row.querySelector('.mod-name').value.trim();if(!mn)return;
+      var kind=row.querySelector('.mod-kind').value,ing=row.querySelector('.mod-ing').value,
+          q=parseFloat(row.querySelector('.mod-qty').value),unit=row.querySelector('.mod-unit').value;
+      if(kind==='remove')mods[mn]={remove:[ing]};
+      else if(kind==='add')mods[mn]={add:[{ingredient:ing,qty:q,unit:unit}]};
+      else mods[mn]={adjust:[{ingredient:ing,qtyDelta:q,unit:unit}]};
+    });
+    var recipe={name:name,menuPrice:price,lines:lines,modifiers:mods};
+    var cost,assess;
+    try{cost=POSEngine.recipeCost(recipe,U.ingredients,waste);assess=POSEngine.assessPrice(cost.total,price,target);}
+    catch(e){return showMsg('recMsg','⚠ '+e.message,false);}
+    U.recipes[name]=recipe;save();renderRecipes();renderMenuMap();
+    $('recOut').innerHTML='✅ <b>'+esc(name)+'</b> saved. Plate cost <b>'+money(cost.total)+'</b>'+(waste?' (incl. '+waste+'% waste)':'')+
+      ' → food-cost <b>'+assess.foodCostPct+'%</b> vs your '+target+'% target '+(assess.overTarget?'— <span class="upg-badge over">OVER TARGET</span>':'— <span class="upg-badge good">ON TARGET</span>')+
+      '<br>Margin per plate: <b>'+money(assess.marginPerPlate)+'</b>. Price to hit '+target+'%: <b>'+money(assess.suggestedPrice)+'</b> (band '+money(assess.rangeLow)+'–'+money(assess.rangeHigh)+').';
+    showMsg('recMsg','✅ '+name+' saved — plate cost '+money(cost.total)+', food-cost '+assess.foodCostPct+'%.',true);
+    log('Recipe saved: '+name+' — cost '+money(cost.total)+', food-cost '+assess.foodCostPct+'% at '+money(price));
+  });
+
+  /* ---------- 3) POS connect ---------- */
+  $('upgSqTab').addEventListener('click',function(){$('upgSqPane').style.display='';$('upgToastPane').style.display='none';$('upgSqTab').classList.add('active');$('upgToastTab').classList.remove('active');});
+  $('upgToastTab').addEventListener('click',function(){$('upgToastPane').style.display='';$('upgSqPane').style.display='none';$('upgToastTab').classList.add('active');$('upgSqTab').classList.remove('active');});
+  $('sqConnectBtn').addEventListener('click',function(){
+    var cid=$('sqClientId').value.trim(),env=$('sqEnv').value;
+    if(!cid)return showMsg('upgPosMsg','⚠ Paste your Square application ID first — it is in your Square developer dashboard (starts sq0idp-). ManBot never asks for your Square password here.',false);
+    var base=env==='production'?'https://connect.squareup.com':'https://connect.squareupsandbox.com';
+    var url=base+'/oauth2/authorize?client_id='+encodeURIComponent(cid)+'&scope=ORDERS_READ+INVENTORY_READ+ITEMS_READ&session=false&state=manbot-low-stock';
+    U.pos={provider:'Square',env:env,status:env==='production'?'live':'sandbox'};U.backendUrl=$('upgBackendUrl').value.trim();U.merchantId=$('upgMerchantId').value.trim();save();renderPosBadge();
+    window.open(url,'_blank');
+    showMsg('upgPosMsg','✅ Square sign-in opened on Square\u2019s own screen. '+(env==='production'?'Approve access there and real-time tracking turns on once the ManBot backend confirms the connection.':'Sandbox: approve the practice connection — no real sales are tracked in sandbox.'),true);
+    log('Square connect started ('+env+') — OAuth screen opened, location '+($('sqLocation').value.trim()||'not set'));
+  });
+  $('toastConnectBtn').addEventListener('click',function(){
+    var cid=$('toastClientId').value.trim(),sec=$('toastClientSecret').value.trim(),guid=$('toastGuid').value.trim(),env=$('toastEnv').value;
+    if(!cid)return showMsg('upgPosMsg','⚠ Toast client ID first — Toast issues it under Integrations → Toast API access in Toast Web.',false);
+    if(!sec)return showMsg('upgPosMsg','⚠ Toast client secret — it shows once when you create the credentials in Toast Web.',false);
+    if(!guid)return showMsg('upgPosMsg','⚠ Restaurant GUID — one per location, from your Toast API credentials page.',false);
+    U.pos={provider:'Toast',env:env,status:env==='production'?'live':'sandbox'};U.backendUrl=$('upgBackendUrl').value.trim();U.merchantId=$('upgMerchantId').value.trim();save();renderPosBadge();
+    showMsg('upgPosMsg','✅ Toast connection saved on this device ('+env+'). '+(env==='production'?'Real-time tracking turns on once the ManBot backend confirms these credentials — that handshake is finished by hand during Beta founding setup.':'Sandbox practice only — no real sales tracked.'),true);
+    log('Toast connect saved ('+env+') for restaurant '+guid);
+    $('toastClientSecret').value='';
+  });
+  $('upgDisconnectBtn').addEventListener('click',function(){
+    U.pos={provider:null,env:'sandbox',status:'not-connected'};save();renderPosBadge();
+    showMsg('upgPosMsg','✅ POS disconnected. You are back on manual counts + Test Mode — nothing is tracking real sales.',true);
+    log('POS disconnected — back to manual + Test Mode');
+  });
+  $('upgPollToggle').checked=U.polling!==false;
+  $('upgPollToggle').addEventListener('change',function(){U.polling=$('upgPollToggle').checked;save();log('Polling safety net '+(U.polling?'ON (every 15 min)':'OFF'));});
+  if(U.backendUrl)$('upgBackendUrl').value=U.backendUrl;
+  if(U.merchantId)$('upgMerchantId').value=U.merchantId;
+
+  /* ---------- 4) menu import ---------- */
+  $('menuSampleBtn').addEventListener('click',function(){$('menuImportText').value='Cheeseburger\nChicken Sandwich\nKids Meal';});
+  $('menuImportBtn').addEventListener('click',function(){
+    var names=$('menuImportText').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+    if(!names.length)return;
+    U.menuList=names;save();renderMenuMap();
+    var un=names.filter(function(n){return !U.recipes[n]&&!U.menuMap[n];});
+    log('Menu imported: '+names.length+' items'+(un.length?'; unmatched (flagged): '+un.join(', '):'; all matched'));
+  });
+
+  /* ---------- 5) stock actions ---------- */
+  $('actBtn').addEventListener('click',function(){
+    var ing=$('actIng').value,qty=num('actQty'),mode=$('actMode').value,reason=$('actReason').value.trim();
+    if(!ing)return showMsg('actMsg','⚠ Add an ingredient first (step 1).',false);
+    if(qty===null||qty<0||(mode!=='set'&&qty===0))return showMsg('actMsg','⚠ Quantity — a number above 0 (0 only for set-count).',false);
+    var before=U.stock[ing]||0,after=before;
+    if(mode==='set')after=qty;else if(mode==='add')after=before+qty;else after=before-qty;
+    U.stock[ing]=POSEngine.round(after);save();renderStockTable();renderRecon();
+    var label=mode==='set'?'Manual correction':mode==='add'?'Receiving':'Waste';
+    showMsg('actMsg','✅ '+label+': '+ing+' '+before+' → '+U.stock[ing]+' '+U.ingredients[ing].stockUnit+(reason?' ('+reason+')':'')+'.',true);
+    log(label+': '+ing+' '+before+' → '+U.stock[ing]+(reason?' — '+reason:''));
+  });
+
+  /* ---------- 6) Test Mode ---------- */
+  function runTest(provider){
+    var state={stock:U.stock,seen:U.seen};
+    var order=provider==='square'
+      ? POSEngine.normalizeSquareOrder(POSEngine.SQUARE_SAMPLE_ORDER)
+      : POSEngine.normalizeToastOrder(POSEngine.TOAST_SAMPLE_ORDER);
+    // Apply the merchant's menu map exactly like the backend does.
+    order.lines.forEach(function(l){if(U.menuMap[l.menuItem])l.menuItem=U.menuMap[l.menuItem];});
+    var r=POSEngine.processOrderEvent(state,order,U.recipes,U.ingredients);
+    if(r.duplicate){showMsg('testMsg','🛑 Duplicate blocked — this exact '+provider+' order was already counted. Real webhooks retry too; ManBot never double-counts a sale.',true);log('Test Mode: duplicate '+provider+' order blocked ('+order.orderId+')');return;}
+    U.stock=state.stock;U.seen=state.seen;
+    r.drafts.forEach(function(d){U.drafts.unshift({ingredient:d.ingredient,qty:d.qty,supplier:d.supplier,onHand:d.onHand,par:d.par,via:'Test Mode · '+provider});});
+    save();renderStockTable();renderRecon();renderDrafts();
+    var used=Object.keys(r.usage).map(function(k){return k+' −'+r.usage[k];}).join(', ');
+    var extra=r.alerts.length?' ⚠ Par crossed: '+r.alerts.map(function(a){return a.ingredient;}).join(', ')+' — reorder draft created below.':' No par crossed.';
+    var un=r.unmatched.length?' Unmatched (flagged, not guessed): '+r.unmatched.join(', ')+'.':'';
+    showMsg('testMsg','✅ '+provider+' test order counted: '+used+'.'+extra+un,true);
+    log('Test Mode '+provider+' order '+order.orderId+': '+used+(r.alerts.length?' — par crossed: '+r.alerts.map(function(a){return a.ingredient;}).join(', '):''));
+  }
+  $('testSqBtn').addEventListener('click',function(){runTest('square');});
+  $('testToastBtn').addEventListener('click',function(){runTest('toast');});
+  $('testResetBtn').addEventListener('click',function(){
+    var d=defaults();U.stock=d.stock;U.seen=[];U.drafts=[];save();renderStockTable();renderRecon();renderDrafts();
+    showMsg('testMsg','✅ Test Mode stock reset to the starting shelf.',true);log('Test Mode reset');
+  });
+
+  /* ---------- 7) reconciliation ---------- */
+  $('reconBtn').addEventListener('click',function(){
+    var lines=[],off=0;
+    document.querySelectorAll('[data-recon]').forEach(function(inp){
+      var name=inp.getAttribute('data-recon'),raw=inp.value.trim();if(raw==='')return;
+      var actual=parseFloat(raw),expected=U.stock[name]||0,variance=POSEngine.round(actual-expected);
+      if(variance!==0)off++;
+      lines.push((variance===0?'✓ ':'⚠ ')+name+': expected '+expected+', counted '+actual+', variance '+(variance>0?'+':'')+variance+' '+U.ingredients[name].stockUnit);
+    });
+    $('reconOut').innerHTML=lines.length?lines.map(esc).join('<br>')+(off?'<br><b>'+off+' item(s) off — check waste logging, comps, and missed scans.</b>':'<br><b>All counts match. Clean close.</b>'):'Type at least one hand count above, then compare.';
+    if(lines.length)log('Nightly reconciliation: '+off+' variance(s) of '+lines.length+' counted');
+  });
+
+  renderIngredients();renderRecipes();renderMenuMap();renderDrafts();renderLog();renderPosBadge();
+})();
 </script>
 </body>
 </html>
