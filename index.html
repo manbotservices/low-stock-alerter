@@ -309,7 +309,7 @@ header .nav nav{display:flex;align-items:center}
   <div class="wrap hero-banner">
     <div class="hero-copy">
     <h1>Low-Stock Alerter</h1>
-    <p>Never run out mid-job again. ManBot watches your shelves, warns you before you hit empty, and has the reorder ready to send. Restaurants: connect your POS or Google Sheets and every sale keeps your par counts for you.</p>
+    <p>Never run out mid-job again. ManBot watches your shelves, warns you before you hit empty, and has the reorder ready to send. Restaurants: connect your own Square or Toast POS and every sale keeps your par counts for you — any other system works too, with counts imported by hand.</p>
     <span class="price-tag"><span id="heroPrice">$9.50/mo</span> · BOGO mix-and-match · in All Access $99.50/mo</span>
     </div>
     <img class="banner-avatar" src="manbot-avatar.webp" alt="ManBot avatar">
@@ -397,14 +397,14 @@ header .nav nav{display:flex;align-items:center}
         <li><span class="n">2</span><span class="t">Cost it out, per weight</span><span class="d">“What did you pay for the case, and how many pounds are in it?” ManBot works out your cost per ounce, per ingredient, per recipe.</span></li>
         <li><span class="n">3</span><span class="t">Check the menu price</span><span class="d">ManBot compares each recipe’s cost to its menu price, shows your food-cost % and margin per plate, and flags any dish priced too low.</span></li>
         <li><span class="n">4</span><span class="t">Build your recipes</span><span class="d">Say what goes in each dish — one burger = one patty, one bun, one slice of cheese — and ManBot counts ingredients down as dishes sell.</span></li>
-        <li><span class="n">5</span><span class="t">Last step — connect your own POS</span><span class="d">This is the step that turns on real-time tracking. Pick <b>Square</b> or <b>Toast</b> in the Connect panel right below and sign in with <b>your own POS login</b> — the same login you use at your register. ManBot never asks for your POS password on this page; you sign in on Square’s or Toast’s own screen, and you can disconnect any time. From that moment, every sale at your register counts your stock down against par, all by itself.<br><br><b>Honest bit:</b> real-time tracking switches on <b>only once your POS is connected</b>. Before that, you’re on manual counts plus Test Mode — you update the shelf by hand and can run practice sales to see exactly how it will work. Nothing is tracking your real sales until you connect.</span></li>
+        <li><span class="n">5</span><span class="t">Last step — connect your own POS</span><span class="d">This is the step that turns on real-time tracking. Pick <b>Square</b> or <b>Toast</b> in the Square/Toast connect panel further down this page (section 3, “Connect Square or Toast — your own login”) and sign in with <b>your own POS login</b> — the same login you use at your register. ManBot never asks for your POS password on this page; you sign in on Square’s or Toast’s own screen, and you can disconnect any time. From that moment, every sale at your register counts your stock down against par, all by itself.<br><br><b>Honest bit:</b> real-time tracking switches on <b>only once your POS is connected</b>. Before that, you’re on manual counts plus Test Mode — you update the shelf by hand and can run practice sales to see exactly how it will work. Nothing is tracking your real sales until you connect.</span></li>
       </ol>
       <p class="wstatus" role="status">📍 <b>Where you are now:</b> Manual mode + Test Mode. Real-time tracking is <b>OFF</b> — it switches on the moment your own Square or Toast POS is connected below.</p>
     </div>
 
     <div class="panel">
       <h2>🍔 Connect your POS — restaurants</h2>
-      <p class="hint">Link the register you already use, or a Google Sheet, and ManBot watches sales to keep your par counts — every burger sold counts the patties, buns, and cheese down, and crossing par drafts the reorder for your approval.</p>
+      <p class="hint">Pick the register you already use. <b>Square or Toast?</b> Tapping one takes you straight to the Square/Toast connect panel further down, where you sign in with your own login — that’s the one connect path for real-time tracking; there’s no second sign-in here. <b>Clover, Lightspeed or Google Sheets?</b> Those are <b>manual / practice options — no live tracking is promised for them</b>: pick one and ManBot loads the restaurant shelf with par levels so you can run practice sales and see the flow; you update counts by hand, or import them from your sheet with the stock-list Load above.</p>
       <div class="posgrid" id="posGrid">
         <button type="button" class="posbtn" data-pos="Square">Square</button>
         <button type="button" class="posbtn" data-pos="Toast">Toast</button>
@@ -412,17 +412,12 @@ header .nav nav{display:flex;align-items:center}
         <button type="button" class="posbtn" data-pos="Lightspeed">Lightspeed</button>
         <button type="button" class="posbtn" data-pos="Google Sheets">Google Sheets</button>
       </div>
-      <div id="posPanel" style="display:none">
-        <label for="posKey" id="posKeyLabel">Square API key</label>
-        <input type="text" id="posKey" autocomplete="off" placeholder="Paste your API key">
-        <p class="hint" style="margin-top:8px">Demo only — nothing you type here is sent or stored. In the live version your key stays in secure storage, never on the page, and ManBot only reads your sales totals.</p>
-        <button class="bigbtn" id="posConnectBtn" type="button" style="margin-top:6px">Connect</button>
-      </div>
+      <button class="bigbtn" id="posConnectBtn" type="button" style="display:none;margin-top:6px">Start manual mode</button>
       <p class="formmsg" id="posMsg" role="alert"></p>
-      <p class="posstatus" id="posStatus">Not connected — pick your system above to try it.</p>
+      <p class="posstatus" id="posStatus">Not connected — pick your system above. Square/Toast connect further down; Clover, Lightspeed and Sheets are manual mode here.</p>
       <button class="bigbtn" id="posSalesBtn" type="button" style="display:none;margin-top:12px">🍔 Sales come in — simulate a day</button>
       <button class="ghostbtn" id="posDisconnectBtn" type="button" style="display:none">Disconnect &amp; back to the auto shelf</button>
-      <p class="hint" style="margin-top:12px">This demo simulates the connection so you can see the flow — that’s Test Mode. Real-time tracking switches on only once you connect your own Square or Toast POS with your own login; before that, nothing here is watching your real sales, and your counts stay manual.</p>
+      <p class="hint" style="margin-top:12px">Manual/practice mode only for Clover, Lightspeed and Google Sheets — nothing here is watching your real sales. Real-time tracking switches on only once you connect your own Square or Toast POS with your own login in the panel below; before that, your counts stay manual.</p>
     </div>
 
     <div class="panel" id="upgPanel">
@@ -1040,15 +1035,12 @@ var POSEngine = (function () {
     return {ok:true,item:{name:name,onHand:onHand,reorder:reorder,par:null,
       reorderQty:Math.max(reorder*2,1),supplier:supplier,pending:false,restocked:false}};
   }
-  // POS connection validation, pure. Any non-empty key or sheet link
-  // connects in the demo; empty is a named warning, never silent.
-  function validatePosConnect(system,key){
-    if(!system)return {ok:false,error:'⚠ Pick your system first — Square, Toast, Clover, Lightspeed, or Google Sheets.'};
-    if(!String(key||'').trim()){
-      return {ok:false,error:system==='Google Sheets'?
-        '⚠ Paste your Google Sheet link first — ManBot needs to know which sheet to read.':
-        '⚠ Paste your '+system+' API key first — in the live version it stays in secure storage, never on the page.'};
-    }
+  // Other-system manual-mode validation, pure. No key is ever asked for
+  // here: Square/Toast connect in their own panel further down; Clover,
+  // Lightspeed and Google Sheets are manual/practice mode only, so all
+  // this needs is a picked system — anything else is a named warning.
+  function validatePosConnect(system){
+    if(!system)return {ok:false,error:'⚠ Pick your system first — Square/Toast connect in the panel further down; Clover, Lightspeed, or Google Sheets start manual mode here.'};
     return {ok:true,system:system};
   }
   // A restaurant day of sales, by shelf position: lunch rush, dinner rush.
@@ -1467,47 +1459,43 @@ var POSEngine = (function () {
     }
   });
 
-  // --- Connect your POS (demo simulation, honest copy in the panel) ---
-  var posPanel=document.getElementById('posPanel'),
-      posKey=document.getElementById('posKey'),
-      posKeyLabel=document.getElementById('posKeyLabel'),
+  // --- Other systems (Clover/Lightspeed/Google Sheets): manual/practice
+  // mode only. Square/Toast connect in their own panel further down. ---
+  var posConnectBtn=document.getElementById('posConnectBtn'),
       posStatus=document.getElementById('posStatus'),
       posSalesBtn=document.getElementById('posSalesBtn'),
       posDisconnectBtn=document.getElementById('posDisconnectBtn'),
       chosenPos=null;
-  document.querySelectorAll('.posbtn').forEach(function(btn){
+  document.querySelectorAll('#posGrid .posbtn').forEach(function(btn){
     btn.addEventListener('click',function(){
       chosenPos=btn.getAttribute('data-pos');
-      document.querySelectorAll('.posbtn').forEach(function(b){
+      document.querySelectorAll('#posGrid .posbtn').forEach(function(b){
         b.classList.toggle('active',b===btn);
       });
-      posPanel.style.display='block';
-      if(chosenPos==='Google Sheets'){
-        posKeyLabel.textContent='Google Sheet link';
-        posKey.type='text';
-        posKey.placeholder='Paste your sheet link';
-      }else{
-        posKeyLabel.textContent=chosenPos+' API key';
-        posKey.type='password';
-        posKey.placeholder='Paste your '+chosenPos+' API key';
+      if(chosenPos==='Square'||chosenPos==='Toast'){
+        // One connect path only: Square/Toast sign in at their own panel
+        // further down — this picker just takes you there, no 2nd sign-in.
+        posConnectBtn.style.display='none';
+        formMsg('posMsg','👉 '+chosenPos+' connects in the Square/Toast panel further down — you sign in with your own '+chosenPos+' login there. Taking you to it now…',true);
+        posStatus.textContent=chosenPos+' connects in the Square/Toast panel below — your own login, one connect path.';
+        var upgTab=document.getElementById(chosenPos==='Square'?'upgSqTab':'upgToastTab');
+        if(upgTab)upgTab.click();
+        document.getElementById('upgPanel').scrollIntoView({behavior:'smooth',block:'start'});
+        return;
       }
-      document.getElementById('posConnectBtn').textContent='Connect '+chosenPos;
-      posKey.classList.remove('invalid');
-      posKey.focus();
+      posConnectBtn.textContent='Start manual mode with '+chosenPos;
+      posConnectBtn.style.display='block';
+      posConnectBtn.focus();
     });
   });
-  document.getElementById('posConnectBtn').addEventListener('click',function(){
-    var result=validatePosConnect(chosenPos,posKey.value);
+  posConnectBtn.addEventListener('click',function(){
+    var result=validatePosConnect(chosenPos);
     if(!result.ok){
       formMsg('posMsg',result.error,false);
       setStatus(result.error);
       showToast(result.error);
-      posKey.classList.add('invalid');
-      posKey.focus();
       return;
     }
-    posKey.classList.remove('invalid');
-    posKey.value=''; // demo: the key is never kept, sent, or stored
     if(!posSystem){
       savedShelf=items;
       savedBiz=document.getElementById('bizName').value;
@@ -1519,14 +1507,14 @@ var POSEngine = (function () {
       bizDisplay.textContent=bizName();
     }
     renderShelf();
-    posStatus.textContent='✅ CONNECTED ✓ '+posSystem+' — sales will count against your par levels. (Demo connection — nothing was sent or stored.)';
-    formMsg('posMsg','✅ Connected to '+posSystem+' (demo). The shelf above is now a restaurant shelf with par levels — hit “Sales come in” and watch a day of sales count it down.',true);
-    setStatus('✅ CONNECTED ✓ '+posSystem+' — par levels are on the shelf. Run “Sales come in” to watch lunch and dinner count stock down.');
-    showToast('✅ CONNECTED ✓ '+posSystem+' — par counts on.');
-    bubble('✅ '+posSystem+' connected (demo) — every sale now counts against par at '+bizName()+'.','sys');
+    posStatus.textContent='✅ MANUAL MODE ✓ '+posSystem+' — restaurant shelf with par levels loaded. Practice/manual mode only: no live sales are being watched, and nothing was sent or stored.';
+    formMsg('posMsg','✅ '+posSystem+' manual mode. The shelf above is now a restaurant shelf with par levels — hit “Sales come in” to run a practice day, or update counts by hand.',true);
+    setStatus('✅ MANUAL MODE ✓ '+posSystem+' — par levels are on the shelf. Run “Sales come in” for a practice day of lunch and dinner counting stock down.');
+    showToast('✅ '+posSystem+' manual mode — par counts on (practice).');
+    bubble('✅ '+posSystem+' manual mode — restaurant shelf loaded at '+bizName()+'; practice sales count against par, real counts stay manual here.','sys');
     posSalesBtn.style.display='block';
     posDisconnectBtn.style.display='block';
-    posPanel.style.display='none';
+    posConnectBtn.style.display='none';
   });
   posDisconnectBtn.addEventListener('click',function(){
     if(running){setStatus('⚠ Sales are coming in — let the day finish, then disconnect.');return;}
@@ -1534,18 +1522,19 @@ var POSEngine = (function () {
     if(savedShelf){items=savedShelf;savedShelf=null;}
     if(savedBiz!==null){document.getElementById('bizName').value=savedBiz;savedBiz=null;bizDisplay.textContent=bizName();}
     renderShelf();
-    document.querySelectorAll('.posbtn').forEach(function(b){b.classList.remove('active');});
-    posStatus.textContent='Not connected — pick your system above to try it.';
-    formMsg('posMsg','Disconnected — back to your regular shelf. Nothing was ever sent or stored in this demo.',true);
-    setStatus('POS disconnected — regular shelf restored.');
+    document.querySelectorAll('#posGrid .posbtn').forEach(function(b){b.classList.remove('active');});
+    posStatus.textContent='Not in manual mode — pick your system above, or use Square/Toast below for real-time tracking.';
+    formMsg('posMsg','Manual mode off — back to your regular shelf. Nothing was ever sent or stored.',true);
+    setStatus('Manual mode off — regular shelf restored.');
     posSalesBtn.style.display='none';
     posDisconnectBtn.style.display='none';
+    posConnectBtn.style.display='none';
   });
   posSalesBtn.addEventListener('click',function(){
     if(running)return;
     if(!posSystem){
-      formMsg('posMsg','⚠ Connect your POS or Google Sheet first — then sales can come in.',false);
-      setStatus('⚠ Connect your POS or Google Sheet first — then sales can come in.');
+      formMsg('posMsg','⚠ Start manual mode above first — then practice sales can come in.',false);
+      setStatus('⚠ Start manual mode above first — then practice sales can come in.');
       return;
     }
     if(!validate())return;
@@ -1559,11 +1548,11 @@ var POSEngine = (function () {
     var alertsOn=document.getElementById('alertsToggle').checked;
     var sim=simulateSales(items,SALES_PLAN,{alertsOn:alertsOn});
     var today=new Date();
-    bubble('A day of sales at '+bizName()+' coming through '+posSystem+
-      ' — every sale counts ingredients down against par.'+
+    bubble('A practice day of sales at '+bizName()+' in '+posSystem+
+      ' manual mode — every sale counts ingredients down against par.'+
       (alertsOn?'':' Alerts are OFF — watch par get crossed with no reorder.'),'sys');
-    setState('Sales coming in via '+posSystem+'…','wait');
-    setStatus('🍔 Sales are coming in through '+posSystem+' — ManBot is counting every ingredient against par.');
+    setState('Practice sales coming in ('+posSystem+' manual mode)…','wait');
+    setStatus('🍔 Practice sales coming in ('+posSystem+' manual mode) — ManBot is counting every ingredient against par.');
     var idx=0,lastDay=-1;
     function playNext(){
       if(idx>=sim.events.length){
