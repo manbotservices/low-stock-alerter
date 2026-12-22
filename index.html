@@ -225,6 +225,22 @@ footer{background:var(--navy-deep);border-top:4px solid var(--red)}
   .qtybtn:hover{background:#eef3ff}
   .qtycount{font-weight:800;color:var(--navy);font-size:1.15rem;min-width:34px;text-align:center}
   .qtyhint{color:var(--muted);font-size:.85rem;font-weight:600}
+  /* Single-line stock tile 2026-12-22 (Aaron): name · + · Par · On hand · − · % remaining — one line, controls never wrap to a second row */
+  .stockrow.stockline{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;padding:8px 10px;margin-bottom:8px}
+  .stockline .sl-name{font-weight:800;color:var(--navy);flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .stockline .sl-unit{color:var(--muted);font-size:.8rem;font-weight:700}
+  .stockline .qtybtn{width:28px;height:28px;flex:none;font-size:1.05rem}
+  .stockline .sl-lab{color:var(--muted);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+  .stockline .sl-par,.stockline .sl-on{display:inline-flex;align-items:center;gap:4px;flex:none}
+  .stockline .sl-parval{font-weight:800;color:var(--navy)}
+  .stockline .qtycount{font-size:1rem;min-width:0;text-align:left}
+  .stockline .parinput{width:48px;padding:2px 4px;font-size:.88rem}
+  .stockline .sl-bar{width:44px;height:6px;flex:none;background:#e8edf6;border-radius:999px;overflow:hidden}
+  .stockline .sl-bar i{display:block;height:100%;border-radius:999px;transition:width .5s ease}
+  .stockline .sl-pct{font-weight:800;flex:none;min-width:64px;text-align:right}
+  .stockline .sl-pct.good{color:var(--green)}
+  .stockline .sl-pct.warn{color:#9a6a00}
+  .stockline .sl-pct.bad{color:var(--red)}
   .formmsg{display:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:.92rem;margin-top:12px}
   .formmsg.show{display:block}
   .formmsg.err{background:#fbe3e7;border:1px solid #e5a3ae;color:#7a1626}
@@ -1212,22 +1228,23 @@ var POSEngine = (function () {
     shelfList.innerHTML='';
     items.forEach(function(it,idx){
       var st=statusFor(it,buffer);
-      var cap=Math.max(it.onHand,it.reorder*2,1);
-      var pct=Math.min(100,Math.round(it.onHand/cap*100));
-      var barColor=st==='out'?'var(--red)':st==='low'?'#e8a13a':'var(--green)';
-      var d=document.createElement('div');d.className='stockrow';
+      var parVal=it.par!=null?it.par:it.reorder;
+      var pct=parVal>0?Math.min(100,Math.round(it.onHand/parVal*100)):(it.onHand>0?100:0);
+      var pctCls=pct>50?'good':pct>=25?'warn':'bad';
+      var barColor=pctCls==='good'?'var(--green)':pctCls==='warn'?'#e8a13a':'var(--red)';
+      var d=document.createElement('div');d.className='stockrow stockline';
+      d.title=it.name+' — Supplier: '+it.supplier+' · reorder '+it.reorderQty+' at a time · '+STATUS_LABELS[st];
       d.innerHTML=
-        '<div class="top"><span class="who"></span><span class="'+tagClass(st)+'">'+STATUS_LABELS[st]+'</span></div>'+
-        '<div class="what"></div>'+
-        '<div class="stockbar"><i style="width:'+pct+'%;background:'+barColor+'"></i></div>'+
-        '<div class="qtyctl"><button type="button" class="qtybtn" data-act="minus" aria-label="Use one">−</button>'+
-        '<span class="qtycount"></span>'+
+        '<span class="sl-name"></span>'+
         '<button type="button" class="qtybtn" data-act="plus" aria-label="Add one">+</button>'+
-        '<span class="qtyhint">on hand · '+(it.par!=null?
-          'par level <input class="parinput" type="text" inputmode="numeric" value="'+it.par+'" aria-label="Par level for '+it.name.replace(/"/g,'')+'">':
-          'reorder at '+it.reorder)+'</span></div>';
-      d.querySelector('.who').textContent=it.name;
-      d.querySelector('.what').textContent='Supplier: '+it.supplier+' · reorder '+it.reorderQty+' at a time';
+        '<span class="sl-par"><span class="sl-lab">Par</span>'+(it.par!=null?
+          '<input class="parinput" type="text" inputmode="numeric" value="'+it.par+'" aria-label="Par level for '+it.name.replace(/"/g,'')+'">':
+          '<span class="sl-parval">'+parVal+'</span>')+'</span>'+
+        '<span class="sl-on"><span class="sl-lab">On hand</span><span class="qtycount"></span>'+(it.unit?'<span class="sl-unit">'+it.unit+'</span>':'')+'</span>'+
+        '<button type="button" class="qtybtn" data-act="minus" aria-label="Use one">−</button>'+
+        '<span class="sl-bar"><i style="width:'+pct+'%;background:'+barColor+'"></i></span>'+
+        '<span class="sl-pct '+pctCls+'">'+pct+'% left</span>';
+      d.querySelector('.sl-name').textContent=it.name;
       d.querySelector('.qtycount').textContent=it.onHand;
       d.querySelectorAll('.qtybtn').forEach(function(btn){
         btn.addEventListener('click',function(){adjustCount(idx,btn.getAttribute('data-act'));});
@@ -1930,12 +1947,34 @@ var POSEngine = (function () {
     renderStockTable();renderRecon();
   }
   function renderStockTable(){
-    var rows=Object.keys(U.ingredients).map(function(n){
+    var names=Object.keys(U.ingredients);
+    var wrap=$('stockTableWrap');wrap.innerHTML='';
+    names.forEach(function(n){
       var ing=U.ingredients[n],on=U.stock[n]==null?0:U.stock[n];
-      var badge=on<=ing.par?'<span class="upg-badge over">AT / BELOW PAR</span>':'<span class="upg-badge good">OK</span>';
-      return '<tr><td><b>'+esc(n)+'</b></td><td>'+on+' '+ing.stockUnit+'</td><td>'+ing.par+'</td><td>'+badge+'</td></tr>';
-    }).join('');
-    $('stockTableWrap').innerHTML='<table class="upg-table"><tr><th>Ingredient</th><th>On hand (system)</th><th>Par</th><th>Status</th></tr>'+rows+'</table>';
+      var pct=ing.par>0?Math.min(100,Math.round(on/ing.par*100)):(on>0?100:0);
+      var pctCls=pct>50?'good':pct>=25?'warn':'bad';
+      var barColor=pctCls==='good'?'var(--green)':pctCls==='warn'?'#e8a13a':'var(--red)';
+      var d=document.createElement('div');d.className='stockrow stockline upg-stockline';
+      d.title=n+' ('+ing.stockUnit+') — Supplier: '+(ing.supplier||'')+(on<=ing.par?' · AT / BELOW PAR':' · OK');
+      d.innerHTML=
+        '<span class="sl-name"></span><span class="sl-unit">'+esc(ing.stockUnit)+'</span>'+
+        '<button type="button" class="qtybtn" data-upg-act="plus" aria-label="Add one '+esc(n)+'">+</button>'+
+        '<span class="sl-par"><span class="sl-lab">Par</span><span class="sl-parval">'+ing.par+'</span></span>'+
+        '<span class="sl-on"><span class="sl-lab">On hand</span><span class="qtycount">'+on+'</span></span>'+
+        '<button type="button" class="qtybtn" data-upg-act="minus" aria-label="Use one '+esc(n)+'">−</button>'+
+        '<span class="sl-bar"><i style="width:'+pct+'%;background:'+barColor+'"></i></span>'+
+        '<span class="sl-pct '+pctCls+'">'+pct+'% left</span>';
+      d.querySelector('.sl-name').textContent=n;
+      d.querySelectorAll('.qtybtn').forEach(function(btn){
+        btn.addEventListener('click',function(){
+          var cur=U.stock[n]==null?0:U.stock[n];
+          var next=btn.getAttribute('data-upg-act')==='plus'?cur+1:cur-1;
+          if(next<0)next=0;
+          U.stock[n]=POSEngine.round(next);save();renderStockTable();renderRecon();
+        });
+      });
+      wrap.appendChild(d);
+    });
   }
   function renderRecipes(){
     var names=Object.keys(U.recipes);
